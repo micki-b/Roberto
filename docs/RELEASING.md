@@ -35,12 +35,30 @@ It ends with macOS's own verdict: both must say `accepted` and `source=Notarized
 
 ## Mac App Store
 
-Being prepared: it can't be packaged or submitted yet. The same app in the App Sandbox (`crates/roberto-app/tauri.appstore.conf.json`, `AppStore.entitlements`), its texts in [app-store/listing.md](app-store/listing.md).
+The same app in the App Sandbox (`crates/roberto-app/tauri.appstore.conf.json`, `AppStore.entitlements`). Texts, answers and notes for the review: [app-store/listing.md](app-store/listing.md).
 
-To try it on this Mac as "Roberto Test" (own container, saved list and Keychain entry; needs an "Apple Development" certificate):
+### To try it
+
+On this Mac as "Roberto Test" (own container, saved list and Keychain entry; needs an "Apple Development" certificate):
 
 ```sh
 scripts/build-app-store.sh --test     # then open "target/debug/bundle/macos/Roberto Test.app"
 ```
 
 Check there what automatic tests don't: Add PDFs… and dropping files, saving one result and all, remembering settings across a restart and forgetting them, and the local AI, also that it refuses a model on another machine (LM Link).
+
+### Once
+
+1. **App ID and record:** register `io.github.micki-b.roberto` (no capabilities), then App Store Connect ▸ Apps ▸ + ▸ New App (listing.md has the details).
+2. **Certificates:** "Apple Distribution" and "Mac Installer Distribution" (in Keychain Access "3rd Party Mac Developer Installer"), the same as Rupert's.
+3. **Provisioning profile:** developer.apple.com ▸ Certificates, Identifiers & Profiles ▸ Profiles ▸ + ▸ Distribution ▸ **Mac App Store Connect** ▸ App ID `io.github.micki-b.roberto` ▸ the Apple Distribution certificate ▸ name it "Roberto Mac App Store" ▸ Generate ▸ Download. Rupert's doesn't fit; the script refuses it.
+
+### Every version
+
+Use the commit that is tagged for GitHub.
+
+```sh
+ROBERTO_MAS_PROFILE=<path>/Roberto_Mac_App_Store.provisionprofile scripts/build-app-store.sh
+```
+
+It ends with `target/app-store/Roberto-<version>-<build>.pkg`: universal, signed, with a new build number. Upload it with Apple's **Transporter** app. Then choose the build on the version page, copy the texts from listing.md and upload `docs/app-store/screenshots` (after changes to the window: `site/tools/shots.py --store`). `--rehearse` builds the same without a profile, to check the build only.
