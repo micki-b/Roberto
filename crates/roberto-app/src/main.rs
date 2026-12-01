@@ -4,13 +4,15 @@
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod support;
+
 use std::sync::Arc;
 
 use axum::body::Body;
 use axum::http::{Response, StatusCode};
 use http_body_util::BodyExt;
 use redactor_server::{App, Pdfium, Saver, new_token, pdfium_dir, window};
-use tauri::menu::{AboutMetadata, Menu, MenuItem, PredefinedMenuItem, Submenu};
+use tauri::menu::{Menu, MenuItem, PredefinedMenuItem, Submenu};
 use tauri::{AppHandle, Manager, WebviewUrl, WebviewWindowBuilder, WindowEvent};
 use tauri_plugin_dialog::{DialogExt, MessageDialogButtons, MessageDialogKind};
 use tower::ServiceExt;
@@ -18,6 +20,8 @@ use tower::ServiceExt;
 const HOME: &str = "roberto://localhost/";
 const QUIT: &str = "quit";
 const HELP: &str = "help";
+const SUPPORT: &str = "support";
+const ABOUT: &str = "about";
 
 fn main() {
     // The state needs the dialogs, and they need the app: filled in at setup.
@@ -51,6 +55,10 @@ fn main() {
         .on_menu_event(|app, e| {
             if e.id() == QUIT {
                 leave(app);
+            } else if e.id() == ABOUT {
+                support::about();
+            } else if e.id() == SUPPORT {
+                support::open();
             } else if e.id() == HELP
                 && let Some(w) = app.get_webview_window("main")
             {
@@ -77,7 +85,14 @@ fn main() {
                 .min_inner_size(900., 560.)
                 // Files are dropped on the page itself.
                 .disable_drag_drop_handler()
-                .on_navigation(|u| u.as_str().starts_with(HOME));
+                // The window stays on Roberto's page. The support link there opens
+                // in the browser; no other address does.
+                .on_navigation(|u| {
+                    if u.as_str() == support::URL {
+                        support::open();
+                    }
+                    u.as_str().starts_with(HOME)
+                });
             // The page draws the title bar (Start over is in it).
             #[cfg(target_os = "macos")]
             let w = w
@@ -137,11 +152,6 @@ fn leave(app: &AppHandle) {
 }
 
 fn menu(app: &AppHandle) -> tauri::Result<Menu<tauri::Wry>> {
-    let about = AboutMetadata {
-        comments: Some("Removes private information from PDFs. Everything stays on this Mac.".into()),
-        copyright: Some("© 2026 Micki Braun. MIT License.".into()),
-        ..Default::default()
-    };
     let line = || PredefinedMenuItem::separator(app);
     Menu::with_items(
         app,
@@ -151,7 +161,7 @@ fn menu(app: &AppHandle) -> tauri::Result<Menu<tauri::Wry>> {
                 "Roberto",
                 true,
                 &[
-                    &PredefinedMenuItem::about(app, None, Some(about))?,
+                    &MenuItem::with_id(app, ABOUT, "About Roberto", true, None::<&str>)?,
                     &line()?,
                     &PredefinedMenuItem::hide(app, None)?,
                     &PredefinedMenuItem::hide_others(app, None)?,
@@ -190,7 +200,10 @@ fn menu(app: &AppHandle) -> tauri::Result<Menu<tauri::Wry>> {
                 app,
                 "Help",
                 true,
-                &[&MenuItem::with_id(app, HELP, "Roberto Help", true, Some("CmdOrCtrl+Shift+/"))?],
+                &[
+                    &MenuItem::with_id(app, HELP, "Roberto Help", true, Some("CmdOrCtrl+Shift+/"))?,
+                    &MenuItem::with_id(app, SUPPORT, "Roberto Support", true, None::<&str>)?,
+                ],
             )?,
         ],
     )

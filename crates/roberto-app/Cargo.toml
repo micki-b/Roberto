@@ -24,3 +24,9 @@ http-body-util = "0.1"
 tauri = { version = "2", features = [] }
 tauri-plugin-dialog = "2.8.4"
 tower = { version = "0.5", features = ["util"] }
+
+# The About panel and opening the support page (both already come with Tauri).
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2 = "0.6"
+objc2-app-kit = { version = "0.3", default-features = false, features = ["std", "NSApplication", "NSAttributedString", "NSColor", "NSFont", "NSParagraphStyle", "NSResponder", "NSText", "NSWorkspace"] }
+objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSAttributedString", "NSDictionary", "NSRange", "NSString", "NSURL"] }

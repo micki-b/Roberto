@@ -75,6 +75,9 @@ One section per version, newest first. App Store Connect has no such field for a
 ### 0.1.2
 
 • The bar at the bottom says whether this is the App Store or the GitHub version.
+• ⌘+ and ⌘− zoom the pages. Double-click the zoom percentage to fit the width.
+• A link to the support page, in the Help menu, in About Roberto and in the help.
+• About Roberto says what Roberto does.
 
 ### 0.1.1
 

@@ -1,4 +1,8 @@
 import { useEffect, useRef, type ReactNode } from 'react'
+import { inApp } from './api'
+
+/** Also in crates/roberto-app/src/support.rs: the one address the app opens. */
+const SUPPORT = 'https://rupertlibrarian.com/roberto/support/'
 
 const SECTIONS: { id: string; title: string; body: ReactNode }[] = [
   {
@@ -85,6 +89,9 @@ const SECTIONS: { id: string; title: string; body: ReactNode }[] = [
             ['', '⌘A', 'Select all in this tab'],
             ['', 'Esc', 'Select none'],
             ['Columns', 'Drag the line between them', 'Change the width'],
+            ['Zoom', '⌘+ or ⌘=', 'Larger'],
+            ['', '⌘−', 'Smaller'],
+            ['', 'Double-click the percentage', 'Fit the width'],
             ['Help', '⌘?', 'This window'],
           ] as const).map(([where, key, what]) => (
             <tr key={where + key}><th>{where}</th><td><kbd>{key}</kbd></td><td>{what}</td></tr>
@@ -122,6 +129,8 @@ export function Help({ version, onClose }: { version: string; onClose: () => voi
           <section id="help-about">
             <h2>About Roberto</h2>
             <p>Roberto {version}. Free and open source, MIT License, © 2026 Micki Braun. Source, releases and issues: <span className="pick">github.com/micki-b/Roberto</span></p>
+            {/* In the app, the window doesn't leave this page: the app hands the address to the browser. */}
+            <p><a href={SUPPORT} {...(inApp ? {} : { target: '_blank', rel: 'noreferrer' })}>Roberto Support</a> (opens in your browser)</p>
             <p>Please don’t put private information or real documents in an issue: issues are public.</p>
             <p>The licenses of included components are in the app (Show Package Contents ▸ Contents ▸ Resources) and on GitHub: THIRD_PARTY_NOTICES.md.</p>
           </section>
