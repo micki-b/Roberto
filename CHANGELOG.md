@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.1 — 2026-12-01
 
 - “Remember these settings” and “Export this page as a picture” can be turned on and off again.
 - Names and other text of four letters found once are offered for review wherever they are, so the check of the result doesn't stop at names you never saw.
