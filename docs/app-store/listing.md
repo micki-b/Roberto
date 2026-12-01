@@ -74,6 +74,10 @@ redact,redaction,PDF,privacy,SSN,tax return,anonymize,black out,sensitive,scan,m
 
 One section per version, newest first. App Store Connect has no such field for an app's first version; it is used from the first update on.
 
+### 0.1.2
+
+• The bar at the bottom says whether this is the App Store or the GitHub version.
+
 ### 0.1.1
 
 • “Remember these settings” and “Export this page as a picture” can be turned on and off again.

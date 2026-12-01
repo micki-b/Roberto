@@ -98,7 +98,7 @@ figure { margin: 0 auto; } figcaption { margin-bottom: 4px; display: flex; gap: 
 .items { margin-left: 18px; }
 .review .here { background: color-mix(in srgb, #f59e0b 16%, transparent) !important; outline: 1.5px solid #f59e0b; outline-offset: -1.5px; border-radius: 5px; }
 .away { gap: 4px; padding-bottom: 8px; } .away .groups > li { border-top: 0; }
-.status { flex: none; display: flex; align-items: center; gap: 8px; height: 24px; padding: 0 16px; font-size: 11px; color: var(--quiet); background: var(--panel); border-top: 1px solid var(--line); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.status { flex: none; display: flex; align-items: center; gap: 8px; height: 24px; padding: 0 16px 0 26px; font-size: 11px; color: var(--quiet); background: var(--panel); border-top: 1px solid var(--line); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .status .plain { color: inherit; padding: 2px; display: flex; } .status .plain:hover { color: var(--ink); background: none; } .status .name { min-width: 0; }
 .help { width: min(820px, 92vw); height: min(640px, 88vh); padding: 0; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); color: var(--ink); box-shadow: 0 18px 60px #0007; overflow: hidden; } .help::backdrop { background: #0006; }
 .help-in { display: grid; grid-template-columns: 180px minmax(0, 1fr); height: 100%; } .help nav { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 16px 12px; border-right: 1px solid var(--line); background: var(--bg); overflow-y: auto; } .help nav img { align-self: center; margin-bottom: 10px; flex: none; } .help nav button { text-align: left; width: 100%; padding: 4px 8px; }

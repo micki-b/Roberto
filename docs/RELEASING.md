@@ -2,7 +2,7 @@
 
 ## GitHub
 
-1. Set `version` in `Cargo.toml` (`[workspace.package]`; the app takes it from there), run `cargo check` so that `Cargo.lock` follows, and give "Unreleased" the version in `CHANGELOG.md` (with the date) and in `docs/app-store/listing.md`.
+1. Set `version` in `Cargo.toml` (`[workspace.package]`; the app takes it from there), run `cargo check` so that `Cargo.lock` follows, and date the version in `CHANGELOG.md`, with the same changes in `docs/app-store/listing.md`.
 2. If dependencies changed: `python3 scripts/third-party-notices.py`.
 3. Commit, then `git tag v1.0.0 && git push origin v1.0.0`.
 4. The **Release** workflow runs the tests on Apple silicon and Intel, builds a universal app, signs and notarizes the app and its disk image, and creates a **draft** release.
