@@ -122,6 +122,18 @@ const SECRETS: &[&str] = &[
     "Jordan", "Sample,", "Alex R", "219-09-9999", "219099999", "078 05 1120", "Elm Street",
 ];
 
+/// The check looks for accepted names of four letters or more everywhere, so
+/// the search has to offer them wherever they are.
+#[test]
+fn a_short_name_found_once_is_offered_everywhere() {
+    let s = Settings::default();
+    let doc = Document::open("s.pdf", &fixture("short_name.pdf"), None, pdfium(), &mut |_, _| {}).unwrap();
+    let found = scan(&[(1, &doc)], &s, &mut |_, _, _| {}).unwrap();
+    // Only a guess that it's the same: the person decides.
+    assert!(found.iter().any(|(_, page, f)| *page == 1 && f.text == "Nora" && f.unsure));
+    assert_clean(&run_with("short_name.pdf", None, &s, false), &["Nora"]);
+}
+
 #[test]
 fn flat_return() {
     let r = run("flat.pdf");

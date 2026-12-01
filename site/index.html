@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    {{head}}
+    <script src="/roberto/home.js" defer></script>
+  </head>
+  <body class="home">
+    {{header}}
+
+    <main>
+      <!-- MARK: Hero -->
+      <section class="hero2 wrap">
+        <img class="hero-owl" src="/roberto/img/owl.png" alt="Roberto, an owl with a hat, dark glasses and a mustache" width="428" height="440" />
+        <p class="eyebrow">Rupert’s undercover cousin</p>
+        <h1>Share the document. <em>Not who you are.</em></h1>
+        <p class="lead">Roberto removes private information from PDFs before you share, print or upload them. The text is removed, not covered up, and nothing leaves your Mac.</p>
+        <div class="buttons">
+          <a class="button primary" href="#download">Download for Mac</a>
+          <a class="button" href="https://github.com/micki-b/Roberto">Source on GitHub</a>
+        </div>
+      </section>
+
+      <div class="daynight-wrap wrap">
+        <div class="daynight" style="--split: 50%">
+          <picture>
+            <source srcset="/roberto/img/review-dark.png" media="(prefers-color-scheme: dark)" />
+            <img src="/roberto/img/review-light.png" alt="Roberto with a made-up rental application: names, numbers and addresses are marked on the page and listed at the right" width="2160" height="1350" />
+          </picture>
+          <picture>
+            <source srcset="/roberto/img/result-dark.png" media="(prefers-color-scheme: dark)" />
+            <img class="after" src="/roberto/img/result-light.png" alt="The same page afterwards: labels such as PERSON_1 and SSN_1 stand in their place, and the result is checked" width="2160" height="1350" />
+          </picture>
+          <span class="mode-tag found">Found</span>
+          <span class="mode-tag removed">Removed</span>
+          <button class="handle" type="button" aria-label="Compare before and after: use the left and right arrow keys">
+            <svg viewBox="0 0 48 48" aria-hidden="true">
+              <circle cx="24" cy="24" r="23" />
+              <path d="M18 17l-7 7 7 7M30 17l7 7-7 7" />
+            </svg>
+          </button>
+        </div>
+        <p class="caption">Drag to compare. The document is made up.</p>
+      </div>
+
+      <!-- MARK: Ways to replace -->
+      <section class="band" id="features">
+        <div class="wrap ask-grid">
+          <div class="ask-copy">
+            <p class="eyebrow">Replace it your way</p>
+            <h2>Anonymous,<br />and it still makes sense.</h2>
+            <p>With numbered labels, the same person or number gets the same label in all open documents. A reader, or an AI model, can still follow who is who, without knowing who anyone is.</p>
+            <div class="langs" role="group" aria-label="Ways to replace">
+              <button type="button" data-style="labels" aria-pressed="true">Labels</button>
+              <button type="button" data-style="word" aria-pressed="false">One word</button>
+              <button type="button" data-style="stripe" aria-pressed="false">Black stripe</button>
+              <button type="button" data-style="original" aria-pressed="false">Original</button>
+            </div>
+            <ul class="ticks">
+              <li>Names in their other spellings: “Sample, J”, “Mr. Sample”</li>
+              <li>Numbers with other separators, or partly hidden</li>
+              <li>Strictest: export pages as pictures, without selectable text</li>
+            </ul>
+          </div>
+
+          <div class="letter">
+            <div class="letter-head">
+              <img src="/roberto/img/owl.png" alt="" width="428" height="440" />
+              <div><strong>Letter of reference.pdf</strong><span data-style-name>Numbered labels</span></div>
+            </div>
+            <div class="letter-body" data-style="labels">
+              <p>To whom it may concern,</p>
+              <p><s data-o="Jordan Q Sample" data-l="{PERSON_1}">{PERSON_1}</s> rented the apartment at <s data-o="1234 N Elm Street" data-l="{ADDRESS_1}">{ADDRESS_1}</s> from us for four years. The rent, $1,480.00, was always paid on time.</p>
+              <p><s data-o="Mr. Sample" data-l="{PERSON_1}">{PERSON_1}</s> and <s data-o="Casey Sample" data-l="{PERSON_2}">{PERSON_2}</s> kept the place in good order.</p>
+              <p>Questions? <s data-o="(217) 555-0143" data-l="{PHONE_1}">{PHONE_1}</s></p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MARK: How it works, and the check -->
+      <section class="wrap more">
+        <p class="eyebrow">Four steps</p>
+        <h2>You decide. Roberto checks.</h2>
+        <ol class="steps-row">
+          <li><b>Add PDFs</b>, typed or scanned. Text in scans is recognized on your Mac.</li>
+          <li><b>Choose what goes:</b> your own text, 18 types of information, and rules in your own words.</li>
+          <li><b>Review</b> what was found. Anything uncertain waits until you decide: redact or keep.</li>
+          <li><b>Redact.</b> Roberto opens the result again and checks it. A file that fails can’t be saved.</li>
+        </ol>
+        <div class="check-story">
+          <div class="check-copy">
+            <h3>See what a model sees</h3>
+            <p>Before you upload a document to an AI service, read the text that is really in it. “Text a model sees” shows what is left, page by page.</p>
+            <ul class="ticks">
+              <li>Metadata, attachments, scripts, bookmarks and links are left out</li>
+              <li>So are hidden layers and earlier versions of the file</li>
+              <li>Your original is never changed</li>
+            </ul>
+          </div>
+          <figure class="mac-shot">
+            <picture>
+              <source srcset="/roberto/img/text-dark.png" media="(prefers-color-scheme: dark)" />
+              <img src="/roberto/img/text-light.png" alt="Roberto showing the text left in the redacted document, with labels in place of names and numbers" width="2160" height="1350" loading="lazy" />
+            </picture>
+          </figure>
+        </div>
+      </section>
+
+      <!-- MARK: Features -->
+      <section class="wrap more">
+        <h2>A careful agent</h2>
+        <div class="bento">
+          <div class="cell wide">
+            <h3>Removed, not covered up</h3>
+            <p>A black box drawn over text leaves the text in the file. Roberto deletes the letters, shapes and pixels themselves. What it can’t follow with certainty, it refuses to guess: that page is exported as a picture or not at all.</p>
+          </div>
+          <div class="cell">
+            <h3>Knows its forms</h3>
+            <p>Names, SSNs, addresses, bank accounts and employers are found by how they are written and by the boxes of tax forms.</p>
+          </div>
+          <div class="cell">
+            <h3>Several documents</h3>
+            <p>Open a return and its W-2s together. What is found once is searched for in all of them.</p>
+          </div>
+          <div class="cell">
+            <h3>Review quickly</h3>
+            <p>Click on the page or in the list, change many at once, and undo. Draw a box over anything that was missed.</p>
+          </div>
+          <div class="cell">
+            <h3>Optional local AI</h3>
+            <p>A model in LM Studio or Ollama on your own Mac finds more names and follows rules such as “all children’s names”.</p>
+          </div>
+          <div class="cell wide private">
+            <h3>Nothing leaves your Mac</h3>
+            <p>No account, no analytics, no update checks: Roberto never connects to the internet. Documents are held in memory only. The local AI is off by default, and only models that run on this Mac are accepted.</p>
+          </div>
+          <div class="cell">
+            <h3>Honest about limits</h3>
+            <p>No search finds everything. A name in no labeled box is found only if you type it or use the local AI, so read the result before you share it.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- MARK: Download -->
+      <section class="band download-band" id="download">
+        <div class="wrap">
+          <div class="get">
+            <img class="get-icon" src="/roberto/img/icon.png" alt="" width="112" height="112" />
+            <div class="get-main">
+              <h2>Get Roberto</h2>
+              <p class="get-sub">Free and open source, for the Mac. Version {{version}}.</p>
+              <div class="get-buttons">
+                <a class="button primary big" href="https://github.com/micki-b/Roberto/releases/latest/download/Roberto_{{version}}_universal.dmg">Download for Mac</a>
+              </div>
+              <p class="get-note">Universal: Apple silicon and Intel. macOS 13 or later. Signed and notarized.</p>
+            </div>
+          </div>
+          <p class="fineprint">Open the disk image and drag Roberto to Applications. Roberto doesn’t look for updates: <a href="https://github.com/micki-b/Roberto/releases">new versions are on GitHub</a>.</p>
+        </div>
+      </section>
+    </main>
+
+    {{footer}}
+  </body>
+</html>

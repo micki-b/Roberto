@@ -75,6 +75,15 @@ def schedule(c, title):
     c.drawString(40, 640, "Dear Mr. Sample, this confirms that Jordan sold 120 shares on 05/01/2024 for $4,310.22.")
     c.drawString(40, 624, "The sample size was 12. A copy was mailed to SAMPLE, JORDAN Q at 1234 North Elm St.")
 
+def short_name():
+    """A four-letter name in a box on one page, and in a sentence on the next."""
+    c = canvas.Canvas(str(OUT / "short_name.pdf"), pagesize=letter, pageCompression=1)
+    label(c, 40, 730, "Your first name and middle initial"); data(c, 40, 717, "NORA")
+    c.showPage()
+    c.setFont("Times-Roman", 11); c.drawString(40, 700, "A copy was mailed to Nora on 05/01/2024.")
+    c.showPage()
+    c.save()
+
 def flat():
     c = canvas.Canvas(str(OUT / "flat.pdf"), pagesize=letter, pageCompression=1)
     c.setTitle("2024 Return of Jordan Sample"); c.setAuthor("Jordan Sample")
@@ -276,5 +285,5 @@ def encrypted():
     w = PdfWriter(clone_from=str(OUT / "flat.pdf")); w.encrypt("open sesame", algorithm="AES-256"); w.write(str(OUT / "encrypted.pdf"))
     w = PdfWriter(clone_from=str(OUT / "flat.pdf")); w.encrypt("", "owner", algorithm="AES-128"); w.write(str(OUT / "restricted.pdf"))
 
-for f in (flat, grid, empty, acroform, hostile, scans, rotated, type0, unsupported, encrypted): f()
+for f in (flat, short_name, grid, empty, acroform, hostile, scans, rotated, type0, unsupported, encrypted): f()
 print(*sorted(p.name for p in OUT.iterdir()))

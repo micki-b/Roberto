@@ -11,6 +11,10 @@ repository.workspace = true
 name = "redactor"
 path = "src/main.rs"
 
+[features]
+# The window's files are built in, in debug builds too: the sandbox can't read web/dist.
+app-store = ["rust-embed/debug-embed"]
+
 [dependencies]
 redactor-core = { path = "../redactor-core" }
 axum = "0.8"

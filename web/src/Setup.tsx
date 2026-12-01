@@ -109,7 +109,11 @@ export function Setup({ snap, doc, busy, onSelect, onFiles, onSettings, act }: P
           </label>
           <label className="check">
             <input type="checkbox" checked={snap.remember}
-              onChange={(e) => act(() => call('PUT', '/remember', { on: e.target.checked }))} />
+              onChange={(e) => {
+                // Read now: by the time `act` sends it, React has set the box back.
+                const on = e.target.checked
+                return act(() => call('PUT', '/remember', { on }))
+              }} />
             Remember these settings (encrypted, key in the Keychain)
           </label>
         </section>

@@ -1,0 +1,10 @@
+{
+  "build": {
+    "features": ["app-store"]
+  },
+  "bundle": {
+    "macOS": {
+      "entitlements": "AppStore.entitlements"
+    }
+  }
+}

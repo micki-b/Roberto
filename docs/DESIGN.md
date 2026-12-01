@@ -23,7 +23,7 @@ Called Redactor until 2026-11-30. The crates, the `REDACTOR_*` variables, the Ke
 
 1. **Normalize** (`normalize.rs`): decrypt; draw form fields and visible comments into the page; rewrite each page; write a new file with pages only. Drops metadata, attachments, scripts, bookmarks, links, structure and alternative text, hidden layers, off-page text, JPEG EXIF, older revisions.
 2. **Read** (`session.rs`): PDFium's characters with positions; Vision for words, bar codes and faces on pages with pictures or drawn letters.
-3. **Find** (`detect/`): exact terms, patterns, form labels, regions, optional local AI. What is found once is searched for in all documents. `text.rs` gives each page several views (as drawn, as read, as recognized), because drawing order on forms isn't reading order.
+3. **Find** (`detect/`): exact terms, patterns, form labels, regions, optional local AI. What is found once is searched for in all documents, down to four letters or digits (those as `unsure`): the same length the result's check looks for, so that it doesn't stop at something never offered. Uncertain findings aren't spread, so accepting one can still make the check stop at the same text elsewhere; the message says what to do. `text.rs` gives each page several views (as drawn, as read, as recognized), because drawing order on forms isn't reading order.
 4. **Review** in the window.
 5. **Export** (`export.rs`): `rewrite.rs` removes letters, shapes and pixels; labels are drawn; `finish` writes a fresh file of reachable objects.
 6. **Verify**: PDFium reopens the result. No text but labels inside redactions; accepted text nowhere else unless rejected on purpose; former picture pages recognized again; no forbidden parts; no accepted text in any string object.
@@ -41,11 +41,13 @@ Own content-stream interpreter (`lexer.rs`, `font.rs`, `rewrite.rs`). It compute
 
 ## Local AI
 
-Optional. Loopback literal addresses only, no proxy, no redirects. **An address isn't proof**: LM Studio (LM Link) and Ollama (cloud models) forward requests to other machines. A model is used only if `lms ps --json` says it is loaded on this device, or Ollama lists it without a remote host; checked before every request. Other servers are refused. A failed or cut-off answer fails the whole search.
+Optional. Loopback literal addresses only, no proxy, no redirects. **An address isn't proof**: LM Studio (LM Link) and Ollama (cloud models) forward requests to other machines. A model is used only if LM Studio's `listLoaded` (what `lms ps` shows) says it is loaded on this device, or Ollama lists it without a remote host; checked before every request. Other servers are refused. LM Studio is asked over its own WebSocket, on the same address the text goes to, because the App Store edition's sandbox doesn't allow running `lms`. That protocol isn't documented: if it changes, LM Studio is refused until Roberto follows. A failed or cut-off answer fails the whole search.
 
 ## App
 
 `roberto://localhost` goes to the API's router in the process: no port. The page can't leave that address, of the Tauri commands it may use only those that drag and zoom the window by the title bar, which it draws itself, and the CSP is the server's. Saving asks with a panel. Closing or Quit asks if documents are open (quitting from the Dock doesn't). PDFium is in Frameworks, signed with the app; with the hardened runtime, no other library loads. In debug builds `ROBERTO_SCRIPT` runs a script in the window (`drive` in main.rs).
+
+The App Store edition is the same app in the App Sandbox: files the person picks, and outgoing connections (the local AI). `app-store` builds the window's files in, in debug builds too, as the sandbox can't read `web/dist`. A sandboxed copy has its own saved list (its container) and its own Keychain entry, so that forgetting there can't delete the other copy's key.
 
 Icon: `docs/icon-concepts/make-icon.py`; 16 and 32 px have their own drawing. It also draws the owl of the welcome screen (`web/public/roberto-owl.png`).
 
@@ -55,7 +57,7 @@ Binds 127.0.0.1; needs a random token (put into the served page; by the proxy in
 
 ## Decisions
 
-Taken 2026-11-30: own private repository; permissive dependencies only (no PyMuPDF/MuPDF, AGPL); Mac first; amounts stay by default; labels are the default style.
+Taken 2026-11-30: own repository (private then, public now); permissive dependencies only (no PyMuPDF/MuPDF, AGPL); Mac first; amounts stay by default; labels are the default style.
 
 ## Next
 

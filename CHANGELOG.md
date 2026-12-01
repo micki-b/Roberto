@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- “Remember these settings” and “Export this page as a picture” can be turned on and off again.
+- Names and other text of four letters found once are offered for review wherever they are, so the check of the result doesn't stop at names you never saw.
+- LM Studio is asked directly where its models run; its “lms” tool isn't needed anymore.
+- Help explains how to set up the local AI, and what to do if a result fails the check.
+
 ## 0.1.0 — 2026-11-30
 
 The first release: finds and removes private information in PDFs, typed or scanned, and checks every result.

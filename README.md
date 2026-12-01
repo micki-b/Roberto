@@ -16,7 +16,7 @@ Download the disk image from [Releases](https://github.com/micki-b/Roberto/relea
 scripts/build-app.sh
 ```
 
-Needs Rust (`rustup target add aarch64-apple-darwin x86_64-apple-darwin`) and Node. The app is in `target/universal-apple-darwin/release/bundle/macos`, the disk image next to it in `dmg`. Signed if there's a Developer ID. Releases: [docs/RELEASING.md](docs/RELEASING.md).
+Needs Rust (`rustup target add aarch64-apple-darwin x86_64-apple-darwin`) and Node. The app is in `target/universal-apple-darwin/release/bundle/macos`, the disk image next to it in `dmg`. Signed if there's a Developer ID. Releases, and the sandboxed edition being prepared for the Mac App Store: [docs/RELEASING.md](docs/RELEASING.md).
 
 ## Run it in a browser
 
@@ -31,14 +31,18 @@ For work on the window, with live reload: `node scripts/dev.mjs`, then open http
 ## Use
 
 1. **Add PDFs**, typed or scanned. Labels are shared by all open documents.
-2. **Choose what goes:** exact text (names are found in all their spellings; entries can be edited in place, and SSNs show as dots here and in Found), types, rules in your own words (needs a local model), and boxes drawn on the page.
-3. **Search**, then review. Amber matches need a decision. On the page, click a match to redact or keep it, Shift-click to keep it, and Control-Shift-drag to redact an area.
-4. **Redact.** The result is opened again and checked; a file that fails can't be saved.
+2. **Choose what goes:** exact text (names are found in all their spellings; entries can be edited in place, and SSNs show as dots here and in Found), types, rules in your own words (need the [local AI](#local-ai)), and boxes drawn on the page.
+3. **Search**, then review. Amber matches need a decision, also text of four letters found elsewhere, too. On the page, click a match to redact or keep it, Shift-click to keep it, and Control-Shift-drag to redact an area.
+4. **Redact.** The result is opened again and checked; a file that fails can't be saved, and the message says what is still where.
 5. **Look through the result** and "Text a model sees" before sharing.
+
+## Local AI
+
+Optional, off by default: a model in [LM Studio](https://lmstudio.ai) (usually `http://127.0.0.1:1234`) or [Ollama](https://ollama.com) (usually `http://127.0.0.1:11434`) also looks for names, organizations and addresses, and follows rules in your own words. Only addresses of this Mac are accepted, and only models that the server says run on it, checked before every request: both programs can pass requests on to other machines. LM Studio's `lms` tool isn't needed.
 
 ## Limits
 
-- It removes what was found and accepted. **Names outside labeled boxes are found only if you type them or use the local AI**, and no search is perfect. Read the result.
+- It removes what was found and accepted. What is found once is searched for in all open documents, but **a name that is in no labeled box is found only if you type it or use the local AI**, and no search is perfect. Read the result.
 - Dollar amounts stay. Someone who has the original, or the same figures, could recognize the return.
 - Where a replacement is followed by text placed separately on the same line, that text's position can still hint at the original's length. Pages exported as pictures have the same hint.
 - Fonts keep the letters the document uses somewhere, though not which text they spelled.
