@@ -14,7 +14,7 @@ use crate::lexer::{num, write_str};
 use crate::normalize::{OutPage, finish, helvetica, inherited, page_content};
 use crate::pdfium::Pdfium;
 use crate::rewrite::rewrite_page;
-use crate::session::{Document, Match, Page, State, Style, read_page};
+use crate::session::{Document, Match, Page, State, Style, read_page, SHORTEST};
 use crate::std14;
 
 const PICTURE_SCALE: f64 = 200. / 72.;
@@ -411,7 +411,7 @@ fn verify(
         // Short ones ("5B") are part of other things everywhere.
         .filter(|m| {
             let n = key_of(&m.text).chars().count();
-            m.kind != Kind::Area && (n >= 4 || n >= 2 && m.source == Source::Term)
+            m.kind != Kind::Area && (n >= SHORTEST || n >= 2 && m.source == Source::Term)
         })
         .filter(|m| seen.insert(key_of(&m.text)))
         // As written; variants were offered for review already.

@@ -23,7 +23,7 @@ Called Redactor until 2026-11-30. The crates, the `REDACTOR_*` variables, the Ke
 
 1. **Normalize** (`normalize.rs`): decrypt; draw form fields and visible comments into the page; rewrite each page; write a new file with pages only. Drops metadata, attachments, scripts, bookmarks, links, structure and alternative text, hidden layers, off-page text, JPEG EXIF, older revisions.
 2. **Read** (`session.rs`): PDFium's characters with positions; Vision for words, bar codes and faces on pages with pictures or drawn letters.
-3. **Find** (`detect/`): exact terms, patterns, form labels, regions, optional local AI. What is found once is searched for in all documents. `text.rs` gives each page several views (as drawn, as read, as recognized), because drawing order on forms isn't reading order.
+3. **Find** (`detect/`): exact terms, patterns, form labels, regions, optional local AI. What is found once is searched for in all documents, down to four letters or digits (those as `unsure`): the same length the result's check looks for, so it can't find something that was never offered. `text.rs` gives each page several views (as drawn, as read, as recognized), because drawing order on forms isn't reading order.
 4. **Review** in the window.
 5. **Export** (`export.rs`): `rewrite.rs` removes letters, shapes and pixels; labels are drawn; `finish` writes a fresh file of reachable objects.
 6. **Verify**: PDFium reopens the result. No text but labels inside redactions; accepted text nowhere else unless rejected on purpose; former picture pages recognized again; no forbidden parts; no accepted text in any string object.

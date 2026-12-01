@@ -257,6 +257,9 @@ pub struct Match {
 /// What a scan is still doing: `(document, page)` done of all, and what.
 pub type Progress<'a> = &'a mut dyn FnMut(usize, usize, &str);
 
+/// The fewest letters or digits of a finding that is looked for elsewhere.
+pub(crate) const SHORTEST: usize = 4;
+
 /// Looks for everything wanted in all documents. Fails as a whole if any
 /// part can't be done, so that nothing is skipped silently.
 pub fn scan(
@@ -309,7 +312,9 @@ pub fn scan(
     keys.sort();
     for k in keys {
         for f in found[k].iter().filter(|f| !f.unsure && f.kind.spreads()) {
-            let long_enough = f.key.chars().count() >= 5;
+            // As short as the result's check looks for (export.rs): what it would
+            // find has to be offered here first.
+            let long_enough = f.key.chars().count() >= SHORTEST;
             let masked = f.text.contains(['*', '•']) || f.text.to_lowercase().contains("xxx");
             if f.source != Source::Term
                 && long_enough
@@ -346,7 +351,11 @@ pub fn scan(
             });
             for f in &mut list[before..] {
                 // Parts of names found by guesswork need a look.
-                if f.why == "part of the name" || f.why.contains("initial") {
+                if f.why == "part of the name"
+                    || f.why.contains("initial")
+                    // Short ones can be something else.
+                    || f.key.chars().count() == SHORTEST
+                {
                     f.unsure = true;
                 }
                 f.why = if f.why == "part of the name" {
