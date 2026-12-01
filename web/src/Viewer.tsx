@@ -185,7 +185,11 @@ function PageView(p: Props & {
         {info.problem && (
           <label className="warn">
             <input type="checkbox" checked={info.picture} disabled={p.snap.settings.picturesOnly}
-              onChange={(e) => p.act(() => call('PUT', `/docs/${doc.id}/pages/${index}/picture`, { on: e.target.checked }))} />
+              onChange={(e) => {
+                // Read now: by the time `act` sends it, React has set the box back.
+                const on = e.target.checked
+                return p.act(() => call('PUT', `/docs/${doc.id}/pages/${index}/picture`, { on }))
+              }} />
             Has {info.problem}. Export this page as a picture
           </label>
         )}
