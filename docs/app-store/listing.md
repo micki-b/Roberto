@@ -2,6 +2,24 @@
 
 Texts for the Mac App Store edition, English (U.S.). Character limits in brackets. Keep them in step with the app.
 
+## App information
+
+- **Name** [30]: `Roberto` (if taken: `Roberto: PDF Redactor`)
+- **Bundle ID:** `io.github.micki-b.roberto`
+- **SKU:** `roberto-mac`
+- **Primary category:** Productivity. **Secondary:** Business.
+- **Price:** Free. No in-app purchases.
+- **Copyright:** © 2026 Micki Braun
+- **Support URL:** https://rupertlibrarian.com/roberto/support/
+- **Marketing URL:** https://rupertlibrarian.com/roberto/
+- **Privacy policy URL:** https://rupertlibrarian.com/roberto/privacy/
+
+Until the website is up: https://github.com/micki-b/Roberto/issues, https://github.com/micki-b/Roberto and https://github.com/micki-b/Roberto/blob/main/PRIVACY.md.
+
+## Screenshots
+
+`screenshots/`, in the order of their numbers (2880 × 1800, without alpha), of a made-up document. Made by `site/tools/shots.py --store`.
+
 ## Subtitle [30]
 
 Remove private info from PDFs
@@ -56,7 +74,7 @@ redact,redaction,PDF,privacy,SSN,tax return,anonymize,black out,sensitive,scan,m
 
 One section per version, newest first. App Store Connect has no such field for an app's first version; it is used from the first update on.
 
-### Unreleased
+### 0.1.1
 
 • “Remember these settings” and “Export this page as a picture” can be turned on and off again.
 • Short names found in one place are now offered for review wherever they are.
@@ -66,3 +84,46 @@ One section per version, newest first. App Store Connect has no such field for a
 ### 0.1.0
 
 The first release: finds and removes private information in PDFs, typed or scanned, and checks every result.
+
+## App privacy
+
+Data Not Collected.
+
+## Age rating
+
+All answers "None" / "No". Expected result: 4+.
+
+## Export compliance
+
+App Store Connect asks, because `ITSAppUsesNonExemptEncryption` isn't set: the answer is the developer's. The facts: besides what macOS has, Roberto contains implementations of standard algorithms only, none of its own design. ChaCha20-Poly1305 encrypts the optional saved list on this Mac; the PDF libraries open password-protected PDFs. It doesn't encrypt messages or connections, and the source is public. For standard algorithms that aren't Apple's, Apple may ask for a French encryption declaration if the app is offered in France.
+
+## Notes for Apple Review [4000]
+
+Sign-in required: no (untick it). Attachment: `Rental application.pdf`, made by `uv run --no-project --with reportlab python site/tools/make_sample.py "target/app-store/Rental application.pdf"`. The contact's details are entered in App Store Connect, not here.
+
+```text
+Roberto removes private information from PDF files so that they can be shared. No account or sign-in is needed, and there are no purchases.
+
+HOW TO TRY IT
+A sample PDF is attached. Everyone and everything in it is made up.
+1. Click "Add PDFs…" and choose the sample, or drop it on the window.
+2. Click "Search" at the bottom left. Matches are marked on the page and listed on the right.
+3. Open "To decide" on the right. Choose "Redact" or "Keep" for each uncertain match listed there.
+4. Click "Redact" at the bottom right. Roberto opens the result again, checks it and shows it.
+5. Click "Save redacted-1.pdf…" and choose a place. The original isn't changed.
+Optional: type a name under "Exact text", choose another style under "Replace with", or click "Draw boxes" to cover an area by hand. Help is in the Help menu (Command-?).
+
+OPTIONAL LOCAL AI
+Roberto is complete without this, and it is off by default. If the user runs LM Studio or Ollama (separate apps, not included) on the same Mac, Roberto can ask that model to point out more names. It is not needed for review.
+
+ENTITLEMENTS
+- App Sandbox.
+- User-selected files, read and write: opens the PDFs the user picks and saves results where the user chooses.
+- Outgoing network connections: used only for the optional local AI. Roberto accepts only literal loopback addresses (127.0.0.0/8 and ::1), without proxies or redirects, and only models that the server reports as running on this Mac. Roberto makes no internet connections, so it has no analytics, no ads and no update check. It doesn't listen for connections.
+
+PRIVACY AND DATA
+Open documents are kept in memory only. "Remember these settings" is off by default; if turned on, the user's list of text to redact and choices are stored encrypted in the app's container, with the key in the Keychain. Turning it off deletes them.
+
+OTHER
+The window is drawn with a web view that shows only files inside the app. Text in scans is recognized with Apple's Vision framework. PDFium, included and signed with the app, displays PDFs; no code is downloaded. Roberto is open source (MIT): https://github.com/micki-b/Roberto
+```
