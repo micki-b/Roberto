@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- The Mac App Store edition runs in the App Sandbox (tauri.appstore.conf.json). -->
+<plist version="1.0">
+<dict>
+	<key>com.apple.security.app-sandbox</key>
+	<true/>
+	<!-- The PDFs the person picks, and where they save results -->
+	<key>com.apple.security.files.user-selected.read-write</key>
+	<true/>
+	<!-- The local AI (Ollama on this Mac), and the window's web view -->
+	<key>com.apple.security.network.client</key>
+	<true/>
+</dict>
+</plist>

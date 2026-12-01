@@ -30,7 +30,15 @@ fn entry() -> Result<keyring::Entry, Fail> {
     if off() {
         return Err("Saving is turned off in this copy.".into());
     }
-    keyring::Entry::new("Redactor", "saved-lists").map_err(|e| format!("Keychain: {e}"))
+    let sandbox = std::env::var("APP_SANDBOX_CONTAINER_ID").ok();
+    keyring::Entry::new(&service(sandbox.as_deref()), "saved-lists")
+        .map_err(|e| format!("Keychain: {e}"))
+}
+
+/// A sandboxed copy has its own saved list, so it needs its own key: forgetting
+/// there must not delete the key of the other copy's list.
+fn service(sandbox: Option<&str>) -> String {
+    sandbox.map_or_else(|| "Redactor".into(), |id| format!("Redactor ({id})"))
 }
 
 fn key(create: bool) -> Result<[u8; 32], Fail> {
@@ -105,6 +113,12 @@ pub fn forget() -> Result<(), Fail> {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn a_key_for_each_copy() {
+        assert_eq!(super::service(None), "Redactor");
+        assert_eq!(super::service(Some("a.b")), "Redactor (a.b)");
+    }
+
     #[test]
     fn sealed_and_opened() {
         let k = [7; 32];

@@ -11,3 +11,4 @@ Roberto (formerly Redactor; crates and variables keep that name) removes private
 - After engine changes: `cargo test` (needs scripts/fetch-pdfium.sh and the fixtures). `cargo run --release --example find -- file.pdf` shows what is found.
 - App: `scripts/build-app.sh` (universal; releases: docs/RELEASING.md; after dependency changes `python3 scripts/third-party-notices.py`); to test, `cargo build -p roberto-app` and `ROBERTO_SCRIPT` (see main.rs). Screenshots: that window only, never the screen.
 - Window: `npm --prefix web run build`, or `node scripts/dev.mjs` for live reload. Release builds embed web/dist.
+- App Store texts: `docs/app-store/listing.md`. Keep it up to date: a change people can notice updates the description and promotional text where needed, and adds to "What's new" for the version in `CHANGELOG.md`. Respect the character limits.

@@ -11,6 +11,9 @@ repository.workspace = true
 name = "roberto"
 path = "src/main.rs"
 
+[features]
+app-store = ["redactor-server/app-store"]
+
 [build-dependencies]
 tauri-build = { version = "2", features = [] }
 

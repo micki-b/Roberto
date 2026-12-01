@@ -1,6 +1,12 @@
 # Releasing Roberto
 
-GitHub only: the Mac App Store's sandbox doesn't allow asking `lms` whether a local model really runs on this Mac.
+The steps below are for the GitHub release. A Mac App Store edition is being prepared: it is the same app in the App Sandbox (`tauri.appstore.conf.json`, `AppStore.entitlements`); the `app-store` feature builds the window's files in. It can't be packaged or submitted yet.
+
+To try it on this Mac, sandboxed, as "Roberto Test" (its own container and Keychain entry; needs an "Apple Development" certificate):
+
+```sh
+scripts/build-app-store.sh --test     # then open "target/debug/bundle/macos/Roberto Test.app"
+```
 
 1. Set `version` in `Cargo.toml` (`[workspace.package]`; the app takes it from there), run `cargo check` so that `Cargo.lock` follows, and date the version in `CHANGELOG.md`.
 2. If dependencies changed: `python3 scripts/third-party-notices.py`.

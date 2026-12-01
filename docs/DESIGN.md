@@ -41,7 +41,7 @@ Own content-stream interpreter (`lexer.rs`, `font.rs`, `rewrite.rs`). It compute
 
 ## Local AI
 
-Optional. Loopback literal addresses only, no proxy, no redirects. **An address isn't proof**: LM Studio (LM Link) and Ollama (cloud models) forward requests to other machines. A model is used only if `lms ps --json` says it is loaded on this device, or Ollama lists it without a remote host; checked before every request. Other servers are refused. A failed or cut-off answer fails the whole search.
+Optional. Loopback literal addresses only, no proxy, no redirects. **An address isn't proof**: LM Studio (LM Link) and Ollama (cloud models) forward requests to other machines. A model is used only if LM Studio's `listLoaded` (what `lms ps` shows) says it is loaded on this device, or Ollama lists it without a remote host; checked before every request. Other servers are refused. LM Studio is asked over its own WebSocket, on the same address the text goes to, because the App Store edition's sandbox doesn't allow running `lms`. That protocol isn't documented: if it changes, LM Studio is refused until Roberto follows. A failed or cut-off answer fails the whole search.
 
 ## App
 

@@ -42,3 +42,5 @@ jobs:
         run: uv run --no-project --with reportlab --with pypdf --with pillow --with fpdf2 --with cryptography python scripts/make_fixtures.py
       - run: cargo test
       - run: cargo check -p roberto-app
+      # The Mac App Store edition.
+      - run: cargo check -p roberto-app --features app-store
