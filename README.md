@@ -1,0 +1,59 @@
+# Roberto
+
+Rupert's undercover cousin removes private information from PDFs so they can be shared, for example tax returns used to evaluate online AI models. The text itself is removed, not covered up, and replaced with numbered labels (`{PERSON_1}`, `{SSN_2}`), `{REDACTED}`, or a black stripe.
+
+Everything happens on this Mac. Documents are held in memory only; originals are never changed.
+
+Free and open source, MIT license. [Privacy](PRIVACY.md)
+
+## Install
+
+Download the disk image from [Releases](https://github.com/micki-b/Roberto/releases), open it and drag Roberto to Applications. macOS 13 or later, Apple silicon or Intel. Roberto doesn't look for updates: it never connects to the internet.
+
+## Build the Mac app
+
+```sh
+scripts/build-app.sh
+```
+
+Needs Rust (`rustup target add aarch64-apple-darwin x86_64-apple-darwin`) and Node. The app is in `target/universal-apple-darwin/release/bundle/macos`, the disk image next to it in `dmg`. Signed if there's a Developer ID. Releases: [docs/RELEASING.md](docs/RELEASING.md).
+
+## Run it in a browser
+
+```sh
+scripts/fetch-pdfium.sh                       # once
+npm --prefix web ci && npm --prefix web run build
+cargo run --release -p redactor-server        # then open http://127.0.0.1:4517
+```
+
+For work on the window, with live reload: `node scripts/dev.mjs`, then open http://127.0.0.1:5173.
+
+## Use
+
+1. **Add PDFs**, typed or scanned. Labels are shared by all open documents.
+2. **Choose what goes:** exact text (names are found in all their spellings; entries can be edited in place, and SSNs show as dots here and in Found), types, rules in your own words (needs a local model), and boxes drawn on the page.
+3. **Search**, then review. Amber matches need a decision. On the page, click a match to redact or keep it, Shift-click to keep it, and Control-Shift-drag to redact an area.
+4. **Redact.** The result is opened again and checked; a file that fails can't be saved.
+5. **Look through the result** and "Text a model sees" before sharing.
+
+## Limits
+
+- It removes what was found and accepted. **Names outside labeled boxes are found only if you type them or use the local AI**, and no search is perfect. Read the result.
+- Dollar amounts stay. Someone who has the original, or the same figures, could recognize the return.
+- Where a replacement is followed by text placed separately on the same line, that text's position can still hint at the original's length. Pages exported as pictures have the same hint.
+- Fonts keep the letters the document uses somewhere, though not which text they spelled.
+- Signatures on scans are only guessed at; draw a box if one is missed.
+- Reading scans needs macOS (Apple Vision).
+
+## Test
+
+```sh
+uv run --no-project --with reportlab --with pypdf --with pillow --with fpdf2 --with cryptography python scripts/make_fixtures.py
+cargo test
+```
+
+Test files are made up. **Never put real documents in this folder**, or in an issue: issues are public.
+
+## License
+
+[MIT](LICENSE). Included components: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

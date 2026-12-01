@@ -1,0 +1,24 @@
+[package]
+name = "redactor-server"
+description = "The API behind Roberto's window; serves it to this Mac only, for development."
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[[bin]]
+name = "redactor"
+path = "src/main.rs"
+
+[dependencies]
+redactor-core = { path = "../redactor-core" }
+axum = "0.8"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "signal"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+rust-embed = "8"
+getrandom = "0.3"
+zip = { version = "9", default-features = false, features = ["deflate-flate2"] }
+chacha20poly1305 = "0.10"
+keyring = { version = "3", features = ["apple-native"] }

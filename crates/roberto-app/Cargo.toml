@@ -1,0 +1,23 @@
+[package]
+name = "roberto-app"
+description = "Roberto: removes private information from PDFs."
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[[bin]]
+name = "roberto"
+path = "src/main.rs"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+redactor-server = { path = "../redactor-server" }
+axum = { version = "0.8", default-features = false }
+http-body-util = "0.1"
+tauri = { version = "2", features = [] }
+tauri-plugin-dialog = "2.8.4"
+tower = { version = "0.5", features = ["util"] }

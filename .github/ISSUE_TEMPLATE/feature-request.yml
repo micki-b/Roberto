@@ -1,0 +1,26 @@
+name: Feature request
+description: Suggest an improvement to Roberto.
+body:
+  - type: markdown
+    attributes:
+      value: Please search existing issues first. Describe your workflow in your own words, without private information and without real documents.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem or workflow would this help with?
+      description: Describe what you are trying to do and where you get stuck.
+    validations:
+      required: true
+  - type: textarea
+    id: desired-outcome
+    attributes:
+      label: What would you like Roberto to do?
+      description: Explain the outcome you want. A specific example helps.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives or additional context (optional)
+    validations:
+      required: false

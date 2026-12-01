@@ -1,0 +1,116 @@
+//! What to redact, remembered between sessions if the person wants that.
+//! Encrypted; the key is in the Keychain.
+
+use std::path::PathBuf;
+
+use chacha20poly1305::aead::{Aead, KeyInit};
+use chacha20poly1305::{ChaCha20Poly1305, Key, Nonce};
+use redactor_core::session::Settings;
+
+type Fail = String;
+
+/// Tests and demonstrations must not see what the person saved.
+fn off() -> bool {
+    std::env::var_os("REDACTOR_NO_SAVED").is_some()
+}
+
+fn file() -> Option<PathBuf> {
+    if off() {
+        return None;
+    }
+    let home = std::env::var_os("HOME")?;
+    Some(
+        PathBuf::from(home)
+            .join("Library/Application Support/Redactor")
+            .join("saved.bin"),
+    )
+}
+
+fn entry() -> Result<keyring::Entry, Fail> {
+    if off() {
+        return Err("Saving is turned off in this copy.".into());
+    }
+    keyring::Entry::new("Redactor", "saved-lists").map_err(|e| format!("Keychain: {e}"))
+}
+
+fn key(create: bool) -> Result<[u8; 32], Fail> {
+    let e = entry()?;
+    match e.get_secret() {
+        Ok(k) => k.try_into().map_err(|_| "The saved key is damaged.".into()),
+        Err(keyring::Error::NoEntry) if create => {
+            let mut k = [0u8; 32];
+            getrandom::fill(&mut k).map_err(|e| e.to_string())?;
+            e.set_secret(&k).map_err(|e| format!("Keychain: {e}"))?;
+            Ok(k)
+        }
+        Err(e) => Err(format!("Keychain: {e}")),
+    }
+}
+
+pub fn exists() -> bool {
+    file().is_some_and(|f| f.is_file())
+}
+
+pub fn seal(key: &[u8; 32], plain: &[u8]) -> Result<Vec<u8>, Fail> {
+    let mut nonce = [0u8; 12];
+    getrandom::fill(&mut nonce).map_err(|e| e.to_string())?;
+    let sealed = ChaCha20Poly1305::new(Key::from_slice(key))
+        .encrypt(Nonce::from_slice(&nonce), plain)
+        .map_err(|_| "Encrypting failed.".to_string())?;
+    Ok([nonce.to_vec(), sealed].concat())
+}
+
+pub fn open(key: &[u8; 32], data: &[u8]) -> Result<Vec<u8>, Fail> {
+    if data.len() < 12 {
+        return Err("The saved list is damaged.".into());
+    }
+    let (nonce, sealed) = data.split_at(12);
+    ChaCha20Poly1305::new(Key::from_slice(key))
+        .decrypt(Nonce::from_slice(nonce), sealed)
+        .map_err(|_| "The saved list can't be decrypted.".into())
+}
+
+pub fn save(s: &Settings) -> Result<(), Fail> {
+    let f = file().ok_or("No home folder.")?;
+    let plain = serde_json::to_vec(s).map_err(|e| e.to_string())?;
+    let data = seal(&key(true)?, &plain)?;
+    if let Some(dir) = f.parent() {
+        std::fs::create_dir_all(dir).map_err(|e| e.to_string())?;
+    }
+    let tmp = f.with_extension("tmp");
+    std::fs::write(&tmp, data).map_err(|e| e.to_string())?;
+    std::fs::rename(&tmp, &f).map_err(|e| e.to_string())
+}
+
+pub fn load() -> Result<Option<Settings>, Fail> {
+    let Some(f) = file().filter(|f| f.is_file()) else {
+        return Ok(None);
+    };
+    let data = std::fs::read(f).map_err(|e| e.to_string())?;
+    let plain = open(&key(false)?, &data)?;
+    serde_json::from_slice(&plain)
+        .map(Some)
+        .map_err(|_| "The saved list is from another version.".into())
+}
+
+pub fn forget() -> Result<(), Fail> {
+    if let Some(f) = file().filter(|f| f.is_file()) {
+        std::fs::remove_file(f).map_err(|e| e.to_string())?;
+    }
+    match entry()?.delete_credential() {
+        Ok(()) | Err(keyring::Error::NoEntry) => Ok(()),
+        Err(e) => Err(format!("Keychain: {e}")),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn sealed_and_opened() {
+        let k = [7; 32];
+        let s = super::seal(&k, b"219-09-9999").unwrap();
+        assert!(!s.windows(6).any(|w| w == b"219-09"));
+        assert_eq!(super::open(&k, &s).unwrap(), b"219-09-9999");
+        assert!(super::open(&[8; 32], &s).is_err());
+    }
+}

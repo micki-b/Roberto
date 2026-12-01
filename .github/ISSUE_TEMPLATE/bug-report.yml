@@ -1,0 +1,67 @@
+name: Bug report
+description: Report something in Roberto that is not working as expected.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Never attach a real document, and no screenshots that show one.** Issues are public, also after they are closed, and Roberto is for documents with private information. A made-up PDF that shows the problem is welcome.
+
+        Please search existing issues first. A short report is fine; enter "unknown" when you cannot find a detail.
+
+        **Something private was still in a result?** Say what kind of text it was and where on the page, not the text itself.
+  - type: input
+    id: app-version
+    attributes:
+      label: Roberto version
+      description: Roberto ▸ About Roberto. For a development build, include the commit if known.
+      placeholder: "e.g. 0.1.0"
+    validations:
+      required: true
+  - type: input
+    id: os-version
+    attributes:
+      label: macOS version
+      placeholder: "e.g. macOS 15.1"
+    validations:
+      required: true
+  - type: input
+    id: hardware
+    attributes:
+      label: Hardware
+      description: Model or chip, and RAM if known. Do not include serial numbers.
+      placeholder: "e.g. MacBook Air M2, 16 GB RAM"
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened, and what did you expect?
+      description: Include any error message, without private text.
+      placeholder: "When I …, Roberto … . I expected … ."
+    validations:
+      required: true
+  - type: textarea
+    id: steps-to-reproduce
+    attributes:
+      label: Steps to reproduce
+      description: The shortest sequence that shows the problem. If you cannot reproduce it reliably, say how often it happens.
+      placeholder: |
+        1. Open …
+        2. Choose …
+        3. Observe …
+    validations:
+      required: true
+  - type: textarea
+    id: document
+    attributes:
+      label: Kind of document (optional)
+      description: "For example: a tax form filled in on a computer, a scan, a bank statement; the program that made it, if you know."
+    validations:
+      required: false
+  - type: textarea
+    id: relevant-setup
+    attributes:
+      label: Relevant setup (optional)
+      description: Only what is related to the problem, such as the local AI server and model, or exporting pages as pictures.
+    validations:
+      required: false
