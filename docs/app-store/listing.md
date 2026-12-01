@@ -4,7 +4,7 @@ Texts for the Mac App Store edition, English (U.S.). Character limits in bracket
 
 ## App information
 
-- **Name** [30]: `Roberto` (if taken: `Roberto: PDF Redactor`)
+- **Name** [30]: `Roberto - Undercover Agent`
 - **Bundle ID:** `io.github.micki-b.roberto`
 - **SKU:** `roberto-mac`
 - **Primary category:** Productivity. **Secondary:** Business.
@@ -13,8 +13,6 @@ Texts for the Mac App Store edition, English (U.S.). Character limits in bracket
 - **Support URL:** https://rupertlibrarian.com/roberto/support/
 - **Marketing URL:** https://rupertlibrarian.com/roberto/
 - **Privacy policy URL:** https://rupertlibrarian.com/roberto/privacy/
-
-Until the website is up: https://github.com/micki-b/Roberto/issues, https://github.com/micki-b/Roberto and https://github.com/micki-b/Roberto/blob/main/PRIVACY.md.
 
 ## Screenshots
 
