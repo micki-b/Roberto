@@ -69,7 +69,7 @@ Rows select like a Mac list (Command, Shift, ⌘A, Esc, or their checkboxes); th
 
 ## Status bar and help
 
-The status bar shows the version, the edition (App Store or GitHub, from the `app-store` feature) and counts only. The search time is the engine's, for the last finished search; reading documents, which happens on opening, isn't in it. Help is a dialog in the page (`Help.tsx`); the app's Help menu opens it with an event. Keep it in step with the README.
+The status bar shows the version, the edition (App Store or GitHub, from the `app-store` feature) and counts only. The search time is the engine's, for the last finished search; reading documents, which happens on opening, isn't in it. Help is a dialog in the page (`Help.tsx`); the app's Help menu opens it with an event. Keep it in step with the README. The support page (`support.rs`, `Help.tsx`) is the one address the app opens, in the browser; the window itself never leaves its own page. The app makes its own About panel call there, as Tauri's can't hold a link.
 
 ## Exact-text fields
 

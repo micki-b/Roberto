@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type PointerEvent } from 'react'
+import { useCallback, useEffect, useRef, useState, type PointerEvent } from 'react'
 import { blobUrl, call, getJson, type Doc, type Export, type Match, type Rect, type Snapshot, type State } from './api'
 import { kindName, masked } from './kinds'
 
@@ -18,12 +18,31 @@ interface Props {
   onFiles: (f: Iterable<File>) => void
 }
 
+/** Zoom stays within these; the buttons and ⌘+ and ⌘− go in steps. */
+const ZOOM = { min: 0.5, max: 3, step: 0.25 }
+const clamp = (z: number) => Math.min(ZOOM.max, Math.max(ZOOM.min, z))
+/** Screen pixels per point of the page at 100%. */
+const PX = 1.25
+
 export function Viewer(p: Props) {
   const { snap, doc, result, view } = p
   const [zoom, setZoom] = useState(1)
   const [drawing, setDrawing] = useState(false)
   const held = useDrawKeys()
   const pick = useRef<HTMLInputElement>(null)
+  const pages = useRef<HTMLDivElement>(null)
+  const step = useCallback((by: number) => setZoom((z) => clamp(z + by * ZOOM.step)), [])
+  useZoomKeys(!!doc && view !== 'text', step)
+
+  // The widest page fills the viewer, rounded down to 10%.
+  const fit = () => {
+    const el = pages.current
+    if (!el || !doc?.pages.length) return
+    const style = getComputedStyle(el)
+    const room = el.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight)
+    const widest = Math.max(...doc.pages.map((pg) => pg.width))
+    setZoom(clamp(Math.floor((room / (widest * PX)) * 10) / 10))
+  }
 
   if (!doc) {
     return (
@@ -58,9 +77,9 @@ export function Viewer(p: Props) {
         )}
         {view !== 'text' && (
           <span className="zoom">
-            <button aria-label="Smaller" onClick={() => setZoom(Math.max(0.5, zoom - 0.25))}>−</button>
-            <span>{Math.round(zoom * 100)}%</span>
-            <button aria-label="Larger" onClick={() => setZoom(Math.min(3, zoom + 0.25))}>+</button>
+            <button aria-label="Smaller" title="Smaller (⌘−)" onClick={() => step(-1)}>−</button>
+            <span title="Double-click to fit the width" onDoubleClick={fit}>{Math.round(zoom * 100)}%</span>
+            <button aria-label="Larger" title="Larger (⌘+)" onClick={() => step(1)}>+</button>
           </span>
         )}
       </div>
@@ -72,7 +91,7 @@ export function Viewer(p: Props) {
       {view === 'text' ? (
         <ResultText doc={doc.id} />
       ) : (
-        <div className="pages">
+        <div ref={pages} className="pages">
           {doc.pages.map((pg, i) => (
             <PageView key={`${doc.id}-${i}`} {...p} doc={doc} index={i} width={pg.width} height={pg.height} zoom={zoom}
               drawing={(drawing || held) && view === 'original'} matches={matches.filter((m) => m.page === i)} />
@@ -82,6 +101,22 @@ export function Viewer(p: Props) {
       )}
     </div>
   )
+}
+
+/** ⌘+ (or ⌘=, without Shift) and ⌘−, while there are pages to zoom. */
+function useZoomKeys(on: boolean, step: (by: number) => void) {
+  useEffect(() => {
+    if (!on) return
+    const keys = (e: KeyboardEvent) => {
+      const by = e.key === '+' || e.key === '=' ? 1 : e.key === '-' ? -1 : 0
+      // Not behind the help window.
+      if (!by || !e.metaKey || e.ctrlKey || e.altKey || document.querySelector('dialog[open]')) return
+      e.preventDefault()
+      step(by)
+    }
+    window.addEventListener('keydown', keys)
+    return () => window.removeEventListener('keydown', keys)
+  }, [on, step])
 }
 
 /** Whether Control and Shift are held: the next drag draws a box. */
@@ -195,7 +230,7 @@ function PageView(p: Props & {
         )}
       </figcaption>
       <div ref={box} className={'page' + (p.drawing || drag ? ' drawing' : '')}
-        style={{ width: p.width * 1.25 * zoom, aspectRatio: `${p.width} / ${p.height}` }}
+        style={{ width: p.width * PX * zoom, aspectRatio: `${p.width} / ${p.height}` }}
         onPointerDown={(e) => {
           const keys = e.ctrlKey && e.shiftKey && view === 'original'
           // With Control held, a Mac's main button can count as the other one.

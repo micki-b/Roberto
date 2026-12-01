@@ -3,6 +3,9 @@
 ## 0.1.2 — unreleased
 
 - The status bar says whether this is the App Store or the GitHub version.
+- ⌘+ and ⌘− zoom the pages. Double-click the zoom percentage to fit the width.
+- A link to the support page: Help ▸ Roberto Support, About Roberto, and at the end of the help.
+- About Roberto says what Roberto does.
 
 ## 0.1.1 — 2026-12-01
 
