@@ -103,6 +103,34 @@ header.site .wrap {
   border-radius: 8px;
 }
 
+/* "Roberto / (Rupert's icon)", and on Rupert's site the other way around. */
+.brands {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.brands .slash {
+  color: var(--muted);
+  font-size: 19px;
+}
+
+.cousin {
+  display: flex;
+  border-radius: 8px;
+  transition: transform 0.15s;
+}
+
+.cousin:hover {
+  transform: translateY(-1px);
+}
+
+.cousin img {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+}
+
 nav.site {
   margin-left: auto;
   display: flex;
