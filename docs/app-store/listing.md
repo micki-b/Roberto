@@ -26,7 +26,7 @@ YOU DECIDE
 • Draw a box over anything that was missed.
 
 REPLACE IT YOUR WAY
-• Numbered labels such as {PERSON_1} and {SSN_2}, so the document still makes sense. The same person or number gets the same label everywhere.
+• Numbered labels such as {PERSON_1} and {SSN_2}, so the document still makes sense. The same person or number gets the same label in all open documents.
 • Or one word, {REDACTED}, or a black stripe.
 • For the strictest result, export pages as pictures.
 
@@ -44,7 +44,7 @@ OPTIONAL LOCAL AI
 If you run LM Studio or Ollama with a model on your Mac, Roberto can also look for names, organizations and addresses, and follow rules in your own words, such as "all children's names". Roberto works without it. Both are separate apps, not included.
 
 GOOD TO KNOW
-No search finds everything: read the result before you share it. Without the local AI, names outside labeled form boxes are found only if you type them. Dollar amounts stay unless you ask for them.
+No search finds everything: read the result before you share it. Without the local AI, a name that is in no labeled form box is found only if you type it. Dollar amounts stay unless you ask for them.
 
 Roberto is open source (MIT license).
 
@@ -61,6 +61,7 @@ One section per version, newest first. App Store Connect has no such field for a
 • “Remember these settings” and “Export this page as a picture” can be turned on and off again.
 • Short names found in one place are now offered for review wherever they are.
 • LM Studio works without its “lms” tool.
+• Help explains how to set up the local AI, and what to do if a result fails the check.
 
 ### 0.1.0
 

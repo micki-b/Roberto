@@ -9,6 +9,7 @@ Roberto (formerly Redactor; crates and variables keep that name) removes private
 - No network access except the checked local AI (`detect/ai.rs`). Don't loosen its checks. No document text in logs or errors that leave the window.
 - Test box detection on each document **alone**: findings spread across open documents, which hides misses.
 - After engine changes: `cargo test` (needs scripts/fetch-pdfium.sh and the fixtures). `cargo run --release --example find -- file.pdf` shows what is found.
-- App: `scripts/build-app.sh` (universal; releases: docs/RELEASING.md; after dependency changes `python3 scripts/third-party-notices.py`); to test, `cargo build -p roberto-app` and `ROBERTO_SCRIPT` (see main.rs). Screenshots: that window only, never the screen.
+- App: `scripts/build-app.sh` (universal; releases: docs/RELEASING.md; after dependency changes `python3 scripts/third-party-notices.py`); sandboxed, for the App Store: `scripts/build-app-store.sh --test`; to test, `cargo build -p roberto-app` and `ROBERTO_SCRIPT` (see main.rs). Screenshots: that window only, never the screen.
 - Window: `npm --prefix web run build`, or `node scripts/dev.mjs` for live reload. Release builds embed web/dist.
 - App Store texts: `docs/app-store/listing.md`. Keep it up to date: a change people can notice updates the description and promotional text where needed, and adds to "What's new" for the version in `CHANGELOG.md`. Respect the character limits.
+- Website (rupertlibrarian.com/roberto): `site/`, built by `node scripts/build-site.mjs`; pictures by `site/tools/shots.py`, made-up document only. Keep its claims in step with the published release.

@@ -18,8 +18,8 @@ const SECTIONS: { id: string; title: string; body: ReactNode }[] = [
   {
     id: 'what', title: 'What to redact', body: (
       <>
-        <p><b>Exact text</b> is always searched for. Names are found in their other spellings, too, such as “SAMPLE, J”, and numbers with other separators or partly hidden. Change an entry in place; Return applies it, Escape undoes it. Social Security numbers show as dots.</p>
-        <p><b>Types</b> are found by how they are written and by the boxes of forms. Names outside labeled boxes are found only if you type them or use the local AI.</p>
+        <p><b>Exact text</b> is always searched for. Names are found in their other spellings, too, such as “SAMPLE, J”, and numbers with other separators or partly hidden. Change an entry in place; Return applies it, Escape undoes it. Social Security numbers show as dots; in the list, hold <b>Show</b> to see one.</p>
+        <p><b>Types</b> are found by how they are written and by the boxes of forms. What is found once is searched for in all open documents. A name that is in no labeled box is found only if you type it or use the local AI.</p>
         <p><b>Rules in your own words</b>, such as “all children’s names”, need a local AI.</p>
         <p><b>Replace with</b> numbered labels, one word, or a black stripe. With labels, the same person or number gets the same label in all open documents.</p>
         <p><b>Export pages as pictures</b> is the strictest: the result has no selectable text.</p>
@@ -29,18 +29,25 @@ const SECTIONS: { id: string; title: string; body: ReactNode }[] = [
   {
     id: 'review', title: 'Reviewing', body: (
       <>
-        <p><b>To decide</b> lists what Roberto isn’t sure about (amber). Nothing can be redacted until each is set to <b>Redact</b> or <b>Keep</b>.</p>
+        <p><b>To decide</b> lists what Roberto isn’t sure about (amber). Nothing can be redacted until each is set to <b>Redact</b> or <b>Keep</b>. Short text found elsewhere, too, such as a name of four letters, is there because it can be something else.</p>
         <p><b>On the page</b>, click a match to redact or keep it. The list shows what you clicked. Draw a box over anything that was missed; click a box you drew to remove it.</p>
         <p><b>In the list</b>, a click goes to the place. Text found in several places opens, so that you can decide each.</p>
         <p><b>Several at once:</b> select rows with the checkboxes, ⌘-click or Shift-click, or a whole type with its heading. Redact and Keep above the list change everything selected; <b>Undo</b> takes it back. Keep asks first if numbers such as SSNs are among them.</p>
+        <p><b>If a result fails the check</b>, the message says what is still on which page. Add that text under <b>Exact text</b> and search again, draw a box over it, or choose Keep if it may stay; then redact again.</p>
       </>
     ),
   },
   {
     id: 'ai', title: 'Local AI', body: (
       <>
-        <p>Optional: a model on this Mac also looks for names, organizations and addresses. It needs LM Studio or Ollama, running with a model.</p>
-        <p>Roberto accepts only a server on this Mac, and only models that the server says run here. It checks before every request, because both programs can also pass requests on to other computers.</p>
+        <p>Optional: a model on this Mac also looks for names, organizations and addresses. Rules in your own words need it. It runs in LM Studio or Ollama, which are separate apps.</p>
+        <ul>
+          <li><b>LM Studio:</b> load a model and start the server in its Developer tab. The address is usually <span className="pick">http://127.0.0.1:1234</span>. Its “lms” tool isn’t needed.</li>
+          <li><b>Ollama:</b> start it, with a model downloaded. The address is usually <span className="pick">http://127.0.0.1:11434</span>.</li>
+        </ul>
+        <p>Then turn on the local AI on the left, check the address, and choose a model.</p>
+        <p>The text of your pages is sent to that server, nowhere else. A search fails as a whole if the model doesn’t get to every page.</p>
+        <p>Roberto accepts only a server on this Mac, and only models that the server says run here. It checks before every request, because both programs can also pass requests on to other computers (LM Link, cloud models). If a model isn’t listed, load it on this Mac. If Roberto can’t tell where models run, it doesn’t use them; an update of LM Studio or Roberto may help.</p>
       </>
     ),
   },
