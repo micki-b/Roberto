@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.2 — unreleased
+
+- The status bar says whether this is the App Store or the GitHub version.
+
 ## 0.1.1 — 2026-12-01
 
 - “Remember these settings” and “Export this page as a picture” can be turned on and off again.

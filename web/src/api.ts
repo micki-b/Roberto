@@ -28,7 +28,7 @@ export interface Export {
 export interface Snapshot {
   docs: Doc[]; settings: Settings; remember: boolean; saved: boolean; matches: Match[]
   job: { what: string; done: number; total: number } | null
-  error: string | null; scanCurrent: boolean; scannedOnce: boolean; searchMs: number | null; version: string; blocked: string | null
+  error: string | null; scanCurrent: boolean; scannedOnce: boolean; searchMs: number | null; version: string; edition: string; blocked: string | null
   exports: Export[]
 }
 

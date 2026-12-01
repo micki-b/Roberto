@@ -70,6 +70,9 @@ pub struct Exported {
 
 // MARK: - What the window sees
 
+/// Where this copy comes from.
+const EDITION: &str = if cfg!(feature = "app-store") { "App Store" } else { "GitHub" };
+
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Snapshot {
@@ -84,6 +87,7 @@ pub struct Snapshot {
     scanned_once: bool,
     search_ms: Option<u64>,
     version: &'static str,
+    edition: &'static str,
     /// Why nothing can be exported yet.
     blocked: Option<String>,
     exports: Vec<ExportView>,
@@ -212,6 +216,7 @@ impl App {
             scanned_once: s.scanned.is_some(),
             search_ms: s.search_time.map(|t| t.as_millis() as u64),
             version: env!("CARGO_PKG_VERSION"),
+            edition: EDITION,
             blocked: s.blocked(),
             exports: s
                 .exports

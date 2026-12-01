@@ -28,7 +28,7 @@ export function StatusBar({ snap, onHelp }: { snap: Snapshot; onHelp: () => void
   const text = stats(snap).join(' · ')
   return (
     <footer className="status">
-      <span>Roberto {snap.version}</span>
+      <span>Roberto {snap.version} · {snap.edition}</span>
       <button className="plain" title="Help (⌘?)" aria-label="Help" onClick={onHelp}>
         <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" aria-hidden="true">
           <circle cx="8" cy="8" r="6.6" />

@@ -3,6 +3,7 @@ made-up document of make_sample.py.
 
 Starts its own development server (REDACTOR_NO_SAVED, another port) and photographs the page in
 a headless browser, never the screen; the store's in WebKit, which the app's window uses. Build first: npm --prefix web run build, cargo build --release -p redactor-server
+(for --store with --features app-store: the status bar names the edition).
 
 Run: uv run --no-project --with reportlab --with pillow --with playwright python site/tools/shots.py [--store]
 """
