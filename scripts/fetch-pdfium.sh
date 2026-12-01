@@ -17,7 +17,9 @@ STAMP="$VERSION-universal"
 if [ "$(cat "$DEST/VERSION" 2>/dev/null)" = "$STAMP" ]; then echo "PDFium $VERSION is already there"; exit 0; fi
 TMP="$(mktemp -d)"; trap 'rm -rf "${TMP:?}"' EXIT
 for ASSET in pdfium-mac-arm64 pdfium-mac-x64; do
-  curl -fsSL "https://github.com/bblanchon/pdfium-binaries/releases/download/chromium%2F${VERSION}/$ASSET.tgz" -o "$TMP/$ASSET.tgz"
+  # Any failure is tried again (GitHub sometimes answers with errors curl wouldn't retry);
+  # the checksum decides what is accepted.
+  curl -fsSL --retry 5 --retry-all-errors --connect-timeout 20 --speed-limit 1000 --speed-time 60 "https://github.com/bblanchon/pdfium-binaries/releases/download/chromium%2F${VERSION}/$ASSET.tgz" -o "$TMP/$ASSET.tgz"
   echo "$(sum "$ASSET")  $TMP/$ASSET.tgz" | shasum -a 256 -c - >/dev/null || { echo "$ASSET.tgz isn't the expected file." >&2; exit 1; }
   mkdir "$TMP/$ASSET" && tar -xzf "$TMP/$ASSET.tgz" -C "$TMP/$ASSET"
 done
