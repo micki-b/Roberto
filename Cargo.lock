@@ -2975,7 +2975,7 @@ name = "redactor-core"
 version = "0.1.1"
 dependencies = [
  "flate2",
- "getrandom 0.3.4",
+ "getrandom 0.4.3",
  "jpeg-encoder",
  "lopdf",
  "objc2",
@@ -2999,7 +2999,7 @@ version = "0.1.1"
 dependencies = [
  "axum",
  "chacha20poly1305",
- "getrandom 0.3.4",
+ "getrandom 0.4.3",
  "keyring",
  "redactor-core",
  "rust-embed",
