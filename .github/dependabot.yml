@@ -1,0 +1,28 @@
+# Monthly version updates, one pull request per kind of dependency where possible.
+# A change to what the app ships fails CI until THIRD_PARTY_NOTICES.md is updated:
+# run `python3 scripts/third-party-notices.py` on the branch and push.
+version: 2
+updates:
+  - package-ecosystem: cargo
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      cargo:
+        update-types: [minor, patch]
+
+  - package-ecosystem: npm
+    directory: /web
+    schedule:
+      interval: monthly
+    groups:
+      npm:
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
