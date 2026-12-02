@@ -1,7 +1,8 @@
-<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<!-- Roberto's Windows manifest (build.rs). UTF-8 as the code page: Tesseract
-     opens its language data with it, so any folder name works, also a user
-     name with letters such as ü. Otherwise as Tauri's own. -->
+<!-- The Windows manifest (build.rs). UTF-8 as the code page: Tesseract opens
+     its language data with it, so any folder name works, also a user name
+     with accented letters. Otherwise as the default of Tauri. No XML declaration
+     and plain ASCII: tauri-winres copies it line by line into the resource
+     file, with a space before each line. -->
 <assembly xmlns="urn:schemas-microsoft-com:asm.v1" manifestVersion="1.0">
   <dependency>
     <dependentAssembly>
