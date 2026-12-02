@@ -119,26 +119,33 @@ jobs:
             vendor/tessdata
           key: tesseract-${{ hashFiles('scripts/fetch-tesseract.sh', 'scripts/vcpkg/**') }}
       - run: scripts/build-app-windows.sh
+      # PowerShell: it waits for the installer itself (bash couldn't start the
+      # program it had just written).
       - name: Install, start and uninstall
+        shell: pwsh
         run: |
-          SETUP="$(ls target/release/bundle/nsis/*-setup.exe)"
-          "$SETUP" //S
-          EXE="$(find "$(cygpath -u "$LOCALAPPDATA")" -maxdepth 3 -name roberto.exe -path '*Roberto*' | head -1)"
-          test -n "$EXE" || { echo "roberto.exe wasn't installed." >&2; exit 1; }
-          DIR="$(dirname "$EXE")"; echo "Installed in $DIR:"; ls -R "$DIR"
-          for f in pdfium.dll LICENSE.txt THIRD_PARTY_NOTICES.md tessdata/LICENSE.txt \
-                   tessdata/{eng,deu,fra,spa,ita,por,nld}.traineddata; do
-            test -f "$DIR/$f" || { echo "$f is missing." >&2; exit 1; }
-          done
+          $ErrorActionPreference = 'Stop'
+          $setup = Get-Item target/release/bundle/nsis/*-setup.exe
+          Start-Process $setup.FullName -ArgumentList '/S' -Wait
+          $dir = Join-Path $env:LOCALAPPDATA 'Roberto'
+          $exe = Join-Path $dir 'roberto.exe'
+          if (!(Test-Path $exe)) { throw "roberto.exe wasn't installed in $dir" }
+          Get-ChildItem -Recurse -File $dir | ForEach-Object { $_.FullName.Substring($dir.Length + 1) }
+          $need = @('pdfium.dll', 'LICENSE.txt', 'THIRD_PARTY_NOTICES.md', 'tessdata/LICENSE.txt') +
+            ('eng', 'deu', 'fra', 'spa', 'ita', 'por', 'nld' | ForEach-Object { "tessdata/$_.traineddata" })
+          foreach ($f in $need) { if (!(Test-Path (Join-Path $dir $f))) { throw "$f is missing" } }
           # Without PDFium it stops at once; started, it waits for the person.
-          REDACTOR_NO_SAVED=1 "$EXE" & PID=$!
-          sleep 20
-          kill -0 "$PID" || { echo "Roberto didn't stay open." >&2; exit 1; }
-          taskkill //IM roberto.exe //F
-          # It hands over to a copy of itself and returns at once.
-          "$DIR/uninstall.exe" //S
-          for i in $(seq 1 30); do [ -e "$EXE" ] || break; sleep 2; done
-          test ! -e "$EXE" || { echo "The uninstaller left roberto.exe." >&2; exit 1; }
+          $env:REDACTOR_NO_SAVED = '1'
+          $p = Start-Process $exe -PassThru
+          Start-Sleep 20
+          if ($p.HasExited) { throw "Roberto didn't stay open (exit code $($p.ExitCode))" }
+          Stop-Process -Id $p.Id -Force
+          $p.WaitForExit()
+          Start-Process (Join-Path $dir 'uninstall.exe') -ArgumentList '/S' -Wait
+          # It may hand over to a copy of itself.
+          for ($i = 0; $i -lt 30 -and (Test-Path $exe); $i++) { Start-Sleep 2 }
+          if (Test-Path $exe) { throw "The uninstaller left roberto.exe" }
+          Write-Output 'Installed, started for 20 seconds, uninstalled.'
       - uses: actions/upload-artifact@v7
         with:
           name: windows-installer-unsigned
