@@ -1,5 +1,5 @@
 //! What to redact, remembered between sessions if the person wants that.
-//! Encrypted; the key is in the Keychain.
+//! Encrypted; the key is in the Keychain (Mac) or Credential Manager (Windows).
 
 use std::path::PathBuf;
 
@@ -8,6 +8,9 @@ use chacha20poly1305::{ChaCha20Poly1305, Key, Nonce};
 use redactor_core::session::Settings;
 
 type Fail = String;
+
+/// Where the key is, for messages.
+const STORE: &str = if cfg!(windows) { "Credential Manager" } else { "Keychain" };
 
 /// Tests and demonstrations must not see what the person saved.
 fn off() -> bool {
@@ -18,12 +21,12 @@ fn file() -> Option<PathBuf> {
     if off() {
         return None;
     }
-    let home = std::env::var_os("HOME")?;
-    Some(
-        PathBuf::from(home)
-            .join("Library/Application Support/Redactor")
-            .join("saved.bin"),
-    )
+    let dir = if cfg!(windows) {
+        PathBuf::from(std::env::var_os("APPDATA")?)
+    } else {
+        PathBuf::from(std::env::var_os("HOME")?).join("Library/Application Support")
+    };
+    Some(dir.join("Redactor").join("saved.bin"))
 }
 
 fn entry() -> Result<keyring::Entry, Fail> {
@@ -32,7 +35,7 @@ fn entry() -> Result<keyring::Entry, Fail> {
     }
     let sandbox = std::env::var("APP_SANDBOX_CONTAINER_ID").ok();
     keyring::Entry::new(&service(sandbox.as_deref()), "saved-lists")
-        .map_err(|e| format!("Keychain: {e}"))
+        .map_err(|e| format!("{STORE}: {e}"))
 }
 
 /// A sandboxed copy has its own saved list, so it needs its own key: forgetting
@@ -48,10 +51,10 @@ fn key(create: bool) -> Result<[u8; 32], Fail> {
         Err(keyring::Error::NoEntry) if create => {
             let mut k = [0u8; 32];
             getrandom::fill(&mut k).map_err(|e| e.to_string())?;
-            e.set_secret(&k).map_err(|e| format!("Keychain: {e}"))?;
+            e.set_secret(&k).map_err(|e| format!("{STORE}: {e}"))?;
             Ok(k)
         }
-        Err(e) => Err(format!("Keychain: {e}")),
+        Err(e) => Err(format!("{STORE}: {e}")),
     }
 }
 
@@ -80,7 +83,7 @@ pub fn open(key: &[u8; 32], data: &[u8]) -> Result<Vec<u8>, Fail> {
 }
 
 pub fn save(s: &Settings) -> Result<(), Fail> {
-    let f = file().ok_or("No home folder.")?;
+    let f = file().ok_or("No folder for the saved list.")?;
     let plain = serde_json::to_vec(s).map_err(|e| e.to_string())?;
     let data = seal(&key(true)?, &plain)?;
     if let Some(dir) = f.parent() {
@@ -108,7 +111,7 @@ pub fn forget() -> Result<(), Fail> {
     }
     match entry()?.delete_credential() {
         Ok(()) | Err(keyring::Error::NoEntry) => Ok(()),
-        Err(e) => Err(format!("Keychain: {e}")),
+        Err(e) => Err(format!("{STORE}: {e}")),
     }
 }
 

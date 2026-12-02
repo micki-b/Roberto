@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { call, getJson, type Doc, type Settings, type Snapshot, type Style, type Term } from './api'
+import { call, computer, getJson, keyStore, type Doc, type Settings, type Snapshot, type Style, type Term } from './api'
 import { KINDS, TERM_KINDS, isSecret } from './kinds'
 
 interface Props {
@@ -49,6 +49,18 @@ export function Setup({ snap, doc, busy, onSelect, onFiles, onSettings, act }: P
             ))}
           </ul>
           <button onClick={() => pick.current?.click()}>Add PDFs…</button>
+          {snap.languages.length > 0 && (
+            <label className="language">
+              Scanned pages in
+              <select value={s.scanLanguage ?? snap.defaultLanguage ?? 'eng'} onChange={(e) => set({ scanLanguage: e.target.value })}>
+                <option value="eng">English</option>
+                {snap.languages.map((l) => <option key={l.id} value={l.id}>English and {l.name}</option>)}
+              </select>
+            </label>
+          )}
+          {snap.languages.length > 0 && snap.docs.length > 0 && (
+            <p className="quiet small">A change applies to PDFs added after it.</p>
+          )}
           <input ref={pick} type="file" accept="application/pdf,.pdf" multiple hidden
             onChange={(e) => {
               if (e.target.files) onFiles(Array.from(e.target.files))
@@ -114,7 +126,7 @@ export function Setup({ snap, doc, busy, onSelect, onFiles, onSettings, act }: P
                 const on = e.target.checked
                 return act(() => call('PUT', '/remember', { on }))
               }} />
-            Remember these settings (encrypted, key in the Keychain)
+            Remember these settings (encrypted, key in {keyStore === 'Keychain' ? 'the Keychain' : keyStore})
           </label>
         </section>
       </div>
@@ -267,7 +279,7 @@ function Ai({ snap, set }: { snap: Snapshot; set: (p: Partial<Settings>) => void
       <h2>Local AI</h2>
       <label className="check">
         <input type="checkbox" checked={s.useAi} onChange={(e) => set({ useAi: e.target.checked })} />
-        Also look for names, organizations and addresses with a model on this Mac
+        Also look for names, organizations and addresses with a model on this {computer}
       </label>
       {needed && (
         <>

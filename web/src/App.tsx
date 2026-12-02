@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { call, getJson, inApp, upload, type Settings, type Snapshot, type State } from './api'
+import { call, getJson, inApp, onWindows, upload, type Settings, type Snapshot, type State } from './api'
 import { Setup } from './Setup'
 import { Viewer, type Focus } from './Viewer'
 import { Review } from './Review'
@@ -86,11 +86,21 @@ export function App() {
   const result = snap?.exports.find((e) => e.doc === doc?.id && e.current) ?? null
   const shown = result ? view : 'original'
 
-  // The app's Help menu.
+  // The app's Help menu, and F1 on Windows.
   useEffect(() => {
     const show = () => setHelp(true)
+    const key = (e: KeyboardEvent) => {
+      if (onWindows && e.key === 'F1') {
+        e.preventDefault()
+        show()
+      }
+    }
     window.addEventListener('roberto-help', show)
-    return () => window.removeEventListener('roberto-help', show)
+    window.addEventListener('keydown', key)
+    return () => {
+      window.removeEventListener('roberto-help', show)
+      window.removeEventListener('keydown', key)
+    }
   }, [])
 
   // Show the result once there is a new one.
@@ -121,8 +131,8 @@ export function App() {
         addFiles(e.dataTransfer.files)
       }}
     >
-      {/* The app's title bar: the window's own buttons are drawn over it. */}
-      <header className={inApp ? 'in-app' : ''} data-tauri-drag-region="deep">
+      {/* The Mac app's title bar: the window's own buttons are drawn over it. Windows draws its own above. */}
+      <header className={inApp && !onWindows ? 'in-app' : ''} data-tauri-drag-region={inApp && !onWindows ? 'deep' : undefined}>
         <h1>Roberto</h1>
         <span className="grow" />
         <StartOver onYes={() => act(() => call('POST', '/reset'))} />
