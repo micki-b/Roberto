@@ -11,7 +11,7 @@ use std::sync::Arc;
 use axum::body::Body;
 use axum::http::{Response, StatusCode};
 use http_body_util::BodyExt;
-use redactor_server::{App, Pdfium, Saver, new_token, pdfium_dir, window};
+use redactor_server::{App, Saver, engine, new_token, window};
 use tauri::menu::{Menu, MenuItem, PredefinedMenuItem, Submenu};
 use tauri::{AppHandle, Manager, WebviewUrl, WebviewWindowBuilder, WindowEvent};
 use tauri_plugin_dialog::{DialogExt, MessageDialogButtons, MessageDialogKind};
@@ -73,7 +73,7 @@ fn main() {
             }
         })
         .setup(move |app| {
-            let Some(pdfium) = pdfium_dir().and_then(|d| Pdfium::load(&d).ok()) else {
+            let Some(pdfium) = engine() else {
                 return Err("Roberto is incomplete: PDFium is missing.".into());
             };
             let state = App::new(pdfium);

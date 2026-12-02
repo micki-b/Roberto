@@ -57,11 +57,11 @@ jobs:
       # The Mac App Store edition.
       - run: cargo check -p roberto-app --features app-store
 
-  # Windows (docs/WINDOWS.md). Opening a document reads its pages, which needs OCR; Windows
-  # has none yet, so only the unit tests run here until Tesseract is in (phase 2).
+  # Windows (docs/WINDOWS.md): pages are read with Tesseract, rxing and Windows' face detector.
   windows:
     runs-on: windows-2025
-    timeout-minutes: 40
+    # Building Tesseract takes a while when it isn't cached.
+    timeout-minutes: 75
     defaults:
       run:
         shell: bash
@@ -74,8 +74,23 @@ jobs:
           cache-dependency-path: web/package-lock.json
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: "0.13.9"
+          require-checksums: true
+          cache-dependency-glob: scripts/make_fixtures.py
+      # Built again when the script or the triplet changes.
+      - uses: actions/cache@v6
+        with:
+          path: |
+            vendor/tesseract
+            vendor/tessdata
+          key: tesseract-${{ hashFiles('scripts/fetch-tesseract.sh', 'scripts/vcpkg/*') }}
       - run: scripts/fetch-pdfium.sh
+      - run: scripts/fetch-tesseract.sh
       - run: npm --prefix web ci
       - run: npm --prefix web run build
-      - run: cargo test --lib
+      - name: Made-up test files
+        run: uv run --no-project --with reportlab --with pypdf --with pillow --with fpdf2 --with cryptography python scripts/make_fixtures.py
+      - run: cargo test
       - run: cargo check -p roberto-app

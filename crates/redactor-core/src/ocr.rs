@@ -1,14 +1,30 @@
-//! Apple Vision: words, bar codes and faces in a rendered page. All local.
+//! Reading a rendered page: words, bar codes and faces. All local.
+//!
+//! Mac: Apple Vision. Windows: Tesseract for words, rxing for bar codes and
+//! Windows' own face detector. With the `tesseract` feature a Mac uses
+//! Tesseract and rxing too (Vision still finds faces), to work on them there.
 
 use crate::error::Result;
 use crate::geom::Rect;
 use crate::pdfium::Bitmap;
+
+#[cfg(any(windows, all(target_os = "macos", feature = "tesseract")))]
+mod codes;
+#[cfg(windows)]
+mod faces;
+#[cfg(any(windows, all(target_os = "macos", feature = "tesseract")))]
+mod tesseract;
+
+/// Pages are read at this resolution.
+pub const PPI: u32 = 200;
 
 /// Positions are fractions of the picture, origin top-left.
 #[derive(Debug, Clone)]
 pub struct Word {
     pub text: String,
     pub rect: Rect,
+    /// Read with little confidence: what is found in it needs a look.
+    pub doubt: bool,
 }
 
 #[derive(Debug, Clone, Default)]
@@ -18,19 +34,52 @@ pub struct Seen {
     pub faces: Vec<Rect>,
 }
 
-pub fn available() -> bool {
-    cfg!(target_os = "macos")
+/// Where Tesseract's language data is, where pages are read with it. Set
+/// once, at start; without it, scanned pages can't be read there.
+pub fn use_data(dir: &std::path::Path) {
+    #[cfg(any(windows, all(target_os = "macos", feature = "tesseract")))]
+    tesseract::use_data(dir);
+    let _ = dir;
 }
 
-#[cfg(not(target_os = "macos"))]
+pub fn available() -> bool {
+    cfg!(any(target_os = "macos", windows))
+}
+
+#[cfg(not(any(target_os = "macos", windows)))]
 pub fn look(_: &Bitmap, _: bool) -> Result<Seen> {
-    crate::error::unsupported("reading scanned pages needs macOS for now")
+    crate::error::unsupported("reading scanned pages needs macOS or Windows")
 }
 
 /// Looks for bar codes and, if `full`, also words and faces.
-#[cfg(target_os = "macos")]
+#[cfg(all(target_os = "macos", not(feature = "tesseract")))]
 pub fn look(bitmap: &Bitmap, full: bool) -> Result<Seen> {
-    vision::look(&bitmap.png()?, full)
+    vision::look(&bitmap.png()?, vision::Want { codes: true, words: full, faces: full })
+}
+
+/// Looks for bar codes and, if `full`, also words and faces.
+#[cfg(any(windows, all(target_os = "macos", feature = "tesseract")))]
+pub fn look(bitmap: &Bitmap, full: bool) -> Result<Seen> {
+    let mut seen = Seen {
+        barcodes: codes::find(bitmap)?,
+        ..Seen::default()
+    };
+    if full {
+        seen.words = tesseract::words(bitmap, PPI)?;
+        seen.faces = faces(bitmap)?;
+    }
+    Ok(seen)
+}
+
+#[cfg(windows)]
+fn faces(bitmap: &Bitmap) -> Result<Vec<Rect>> {
+    faces::find(bitmap)
+}
+
+#[cfg(all(target_os = "macos", feature = "tesseract"))]
+fn faces(bitmap: &Bitmap) -> Result<Vec<Rect>> {
+    let want = vision::Want { codes: false, words: false, faces: true };
+    Ok(vision::look(&bitmap.png()?, want)?.faces)
 }
 
 #[cfg(target_os = "macos")]
@@ -57,7 +106,13 @@ mod vision {
         )
     }
 
-    pub fn look(png: &[u8], full: bool) -> Result<Seen> {
+    pub struct Want {
+        pub codes: bool,
+        pub words: bool,
+        pub faces: bool,
+    }
+
+    pub fn look(png: &[u8], want: Want) -> Result<Seen> {
         autoreleasepool(|_| {
             let data = NSData::with_bytes(png);
             let handler = VNImageRequestHandler::initWithData_options(
@@ -76,11 +131,8 @@ mod vision {
                     VNDetectFaceRectanglesRequest::new(),
                 )
             };
-            let mut requests: Vec<&VNRequest> = vec![&codes];
-            if full {
-                requests.push(&text);
-                requests.push(&faces);
-            }
+            let all: [(bool, &VNRequest); 3] = [(want.codes, &codes), (want.words, &text), (want.faces, &faces)];
+            let requests: Vec<&VNRequest> = all.iter().filter(|r| r.0).map(|r| r.1).collect();
             handler
                 .performRequests_error(&NSArray::from_slice(&requests))
                 .map_err(|e| Error::Other(format!("Reading the page failed: {e}")))?;
@@ -93,9 +145,7 @@ mod vision {
                     seen.barcodes.push(rect(unsafe { o.boundingBox() }));
                 }
             }
-            if !full {
-                return Ok(seen);
-            }
+            // Requests not made have no results.
             // SAFETY: as above.
             if let Some(found) = unsafe { faces.results() } {
                 for o in found.to_vec() {
@@ -125,6 +175,7 @@ mod vision {
                         seen.words.push(Word {
                             text: word.to_string(),
                             rect: r,
+                            doubt: false,
                         });
                     }
                 }

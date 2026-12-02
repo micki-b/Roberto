@@ -55,6 +55,14 @@ pub struct Bitmap {
 }
 
 impl Bitmap {
+    /// One byte per pixel, as bright as the color looks.
+    pub fn gray(&self) -> Vec<u8> {
+        let (rgb, _) = self.pixels.as_chunks::<3>();
+        rgb.iter()
+            .map(|p| ((u32::from(p[0]) * 299 + u32::from(p[1]) * 587 + u32::from(p[2]) * 114) / 1000) as u8)
+            .collect()
+    }
+
     pub fn png(&self) -> Result<Vec<u8>> {
         let mut out = Vec::new();
         let mut enc = png::Encoder::new(&mut out, self.width, self.height);

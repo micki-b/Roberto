@@ -1,5 +1,6 @@
 //! Whole documents: open, find, accept everything, export, check.
-//! Needs scripts/fetch-pdfium.sh and scripts/make_fixtures.py.
+//! Needs scripts/fetch-pdfium.sh and scripts/make_fixtures.py; on Windows (or
+//! with the `tesseract` feature) scripts/fetch-tesseract.sh too.
 
 use std::collections::HashMap;
 use std::path::PathBuf;
@@ -17,7 +18,11 @@ fn root() -> PathBuf {
 
 fn pdfium() -> &'static Pdfium {
     static P: OnceLock<Pdfium> = OnceLock::new();
-    P.get_or_init(|| Pdfium::load(&root().join("vendor/pdfium")).expect("run scripts/fetch-pdfium.sh"))
+    P.get_or_init(|| {
+        // Where pages are read with Tesseract (scripts/fetch-tesseract.sh).
+        redactor_core::ocr::use_data(&root().join("vendor/tessdata"));
+        Pdfium::load(&root().join("vendor/pdfium")).expect("run scripts/fetch-pdfium.sh")
+    })
 }
 
 fn fixture(name: &str) -> Vec<u8> {
