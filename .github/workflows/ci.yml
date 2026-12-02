@@ -123,7 +123,7 @@ jobs:
         run: |
           SETUP="$(ls target/release/bundle/nsis/*-setup.exe)"
           "$SETUP" //S
-          EXE="$(find "$LOCALAPPDATA" -maxdepth 3 -name roberto.exe -path '*Roberto*' | head -1)"
+          EXE="$(find "$(cygpath -u "$LOCALAPPDATA")" -maxdepth 3 -name roberto.exe -path '*Roberto*' | head -1)"
           test -n "$EXE" || { echo "roberto.exe wasn't installed." >&2; exit 1; }
           DIR="$(dirname "$EXE")"; echo "Installed in $DIR:"; ls -R "$DIR"
           for f in pdfium.dll LICENSE.txt THIRD_PARTY_NOTICES.md tessdata/LICENSE.txt \
