@@ -10,6 +10,8 @@ their license texts.
 Identical texts are printed once. `--check` only fails if the file is out of date.
 """
 
+from __future__ import annotations
+
 import hashlib
 import json
 import re
