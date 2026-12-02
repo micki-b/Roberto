@@ -7,6 +7,11 @@ authors.workspace = true
 license.workspace = true
 repository.workspace = true
 
+[features]
+# Reads pages with Tesseract and rxing on a Mac too, to work on them there (Vision
+# still finds faces). Needs Homebrew's tesseract. Windows always uses them.
+tesseract = ["dep:rxing"]
+
 [dependencies]
 flate2 = "1"
 getrandom = "0.4"
@@ -21,9 +26,16 @@ thiserror = "2"
 tungstenite = { version = "0.30", default-features = false, features = ["handshake"] }
 unicode-normalization = "0.1"
 ureq = { version = "3", default-features = false, features = ["json"] }
+rxing = { version = "0.9.4", default-features = false, features = ["decoders", "multi_barcode_readers", "full_barcode_format_support", "encoding_rs"], optional = true }
 
 [target."cfg(target_os = \"macos\")".dependencies]
 objc2 = "0.6"
 objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSArray", "NSData", "NSDictionary", "NSError", "NSString", "NSRange", "NSValue"] }
 objc2-vision = { version = "0.3", default-features = false, features = ["std", "objc2-core-foundation", "VNRequest", "VNRequestHandler", "VNRecognizeTextRequest", "VNDetectBarcodesRequest", "VNDetectFaceRectanglesRequest", "VNObservation", "VNTypes"] }
 objc2-core-foundation = { version = "0.3", default-features = false, features = ["std", "CFCGTypes"] }
+
+# Reading pages: Tesseract (linked by build.rs), rxing, and Windows' face detector.
+[target."cfg(windows)".dependencies]
+rxing = { version = "0.9.4", default-features = false, features = ["decoders", "multi_barcode_readers", "full_barcode_format_support", "encoding_rs"] }
+windows = { version = "0.62.2", features = ["Foundation_Collections", "Graphics_Imaging", "Media_FaceAnalysis", "Security_Cryptography", "Storage_Streams", "Win32_Globalization"] }
+windows-future = "0.3.2"

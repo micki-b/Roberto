@@ -14,7 +14,7 @@ use crate::ocr::{self, Seen};
 use crate::pdfium::{Bitmap, Doc, Pdfium, RawChar};
 use crate::text::PageText;
 
-const OCR_SCALE: f64 = 200. / 72.;
+const OCR_SCALE: f64 = ocr::PPI as f64 / 72.;
 
 // MARK: - Documents
 

@@ -23,6 +23,8 @@ pub struct Char {
     pub ocr: bool,
     /// Starts a recognized word.
     pub starts: bool,
+    /// Part of a word recognized with little confidence.
+    pub doubt: bool,
     pub font: u64,
 }
 
@@ -81,6 +83,7 @@ impl PageText {
                     turn,
                     ocr: false,
                     starts: false,
+                    doubt: false,
                     font: c.font,
                 }
             })
@@ -109,6 +112,7 @@ impl PageText {
                     turn: 0,
                     ocr: true,
                     starts,
+                    doubt: w.doubt,
                     font: 0,
                 });
             }
@@ -143,6 +147,13 @@ impl PageText {
     }
 
     /// Where a range of a view's text is: one rectangle per stretch.
+    /// Whether any of the range was recognized with little confidence.
+    pub fn doubtful(&self, view: &View, start: usize, end: usize) -> bool {
+        view.map[start..end]
+            .iter()
+            .any(|&i| i != NONE && self.chars[i as usize].doubt)
+    }
+
     pub fn rects(&self, view: &View, start: usize, end: usize) -> Vec<Rect> {
         let mut out: Vec<(Rect, f64)> = Vec::new();
         let mut last = NONE;

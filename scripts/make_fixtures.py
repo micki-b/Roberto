@@ -217,9 +217,15 @@ q 100 0 0 40 40 300 cm BI /W 8 /H 2 /BPC 8 /CS /G ID 0123456789abcdef EI Q
     w2 = PdfWriter(io.BytesIO(b.getvalue()), incremental=True); w2.add_metadata({"/Subject": "Edited Jordan Sample"}); w2.write(str(OUT / "hostile.pdf"))
 
 # ---------------------------------------------------------------- scans
+# Mac, Windows, Linux.
+FONTS = ["/System/Library/Fonts/Supplemental/Arial.ttf", "C:/Windows/Fonts/arial.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"]
+def font_file():
+    for p in FONTS:
+        if Path(p).exists(): return p
+    raise SystemExit("No font for the made-up files: " + ", ".join(FONTS))
+
 def font(size):
-    for p in ["/System/Library/Fonts/Supplemental/Arial.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"]:
-        if Path(p).exists(): return ImageFont.truetype(p, size)
+    return ImageFont.truetype(font_file(), size)
 
 def scan_image(mode="L"):
     random.seed(7)
@@ -268,7 +274,7 @@ def rotated():
 def type0():
     from fpdf import FPDF
     p = FPDF(format="letter"); p.add_page()
-    p.add_font("A", fname="/System/Library/Fonts/Supplemental/Arial.ttf"); p.set_font("A", size=12)
+    p.add_font("A", fname=font_file()); p.set_font("A", size=12)
     p.text(20, 20, "Employee: Jordan Sample, SSN 219-09-9999, wages 94,281.00")
     p.text(20, 30, "Zoë Müller-O’Neil lives at 77 Wharf Road, Springfield, IL 62701")
     p.set_xy(20, 40); p.multi_cell(80, 6, "A long paragraph that mentions the taxpayer Jordan Q. Sample across a line break, and then Jordan Sample again at the end of it, with 4,310.22 in it.")

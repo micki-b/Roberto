@@ -2,7 +2,7 @@
 
 use std::net::{Ipv4Addr, SocketAddr};
 
-use redactor_server::{App, Pdfium, new_token, pdfium_dir, router};
+use redactor_server::{App, engine, new_token, router};
 
 #[tokio::main]
 async fn main() {
@@ -14,7 +14,7 @@ async fn main() {
         .ok()
         .filter(|t| t.len() >= 32)
         .unwrap_or_else(new_token);
-    let pdfium = match pdfium_dir().and_then(|d| Pdfium::load(&d).ok()) {
+    let pdfium = match engine() {
         Some(p) => p,
         None => {
             eprintln!("PDFium is missing. Run scripts/fetch-pdfium.sh first.");

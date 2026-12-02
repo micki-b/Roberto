@@ -297,7 +297,8 @@ pub(crate) fn finding(
         text,
         rects: page.rects(v, range.0, range.1),
         source,
-        unsure,
+        // A word that may be misread may be something else.
+        unsure: unsure || page.doubtful(v, range.0, range.1),
         why: why.into(),
     }
 }

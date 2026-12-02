@@ -14,7 +14,7 @@ Called Redactor until 2026-11-30. The crates, the `REDACTOR_*` variables, the Ke
 
 | Part | Where | What |
 |---|---|---|
-| Engine | `crates/redactor-core` | All work on PDFs; no UI. Portable except Apple Vision |
+| Engine | `crates/redactor-core` | All work on PDFs; no UI. Reads pages with Apple Vision on a Mac, Tesseract on Windows (`ocr.rs`) |
 | API | `crates/redactor-server` | State in memory, API, the window's files. Also a server on 127.0.0.1, for development |
 | App | `crates/roberto-app` | Tauri window; hands requests to the API inside the process |
 | Window | `web` | React + Vite; knows nothing about PDFs |
@@ -22,7 +22,7 @@ Called Redactor until 2026-11-30. The crates, the `REDACTOR_*` variables, the Ke
 ## Pipeline
 
 1. **Normalize** (`normalize.rs`): decrypt; draw form fields and visible comments into the page; rewrite each page; write a new file with pages only. Drops metadata, attachments, scripts, bookmarks, links, structure and alternative text, hidden layers, off-page text, JPEG EXIF, older revisions.
-2. **Read** (`session.rs`): PDFium's characters with positions; Vision for words, bar codes and faces on pages with pictures or drawn letters.
+2. **Read** (`session.rs`): PDFium's characters with positions; words, bar codes and faces on pages with pictures or drawn letters: Vision on a Mac; on Windows Tesseract, rxing and Windows' face detector. Words Tesseract is unsure of make what is found in them `unsure`.
 3. **Find** (`detect/`): exact terms, patterns, form labels, regions, optional local AI. What is found once is searched for in all documents, down to four letters or digits (those as `unsure`): the same length the result's check looks for, so that it doesn't stop at something never offered. Uncertain findings aren't spread, so accepting one can still make the check stop at the same text elsewhere; the message says what to do. `text.rs` gives each page several views (as drawn, as read, as recognized), because drawing order on forms isn't reading order.
 4. **Review** in the window.
 5. **Export** (`export.rs`): `rewrite.rs` removes letters, shapes and pixels; labels are drawn; `finish` writes a fresh file of reachable objects.

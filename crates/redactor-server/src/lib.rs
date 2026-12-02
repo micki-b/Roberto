@@ -56,24 +56,43 @@ pub fn new_token() -> String {
     b.iter().map(|b| format!("{b:02x}")).collect()
 }
 
-pub fn pdfium_dir() -> Option<PathBuf> {
+/// PDFium, with the language data for reading pages pointed out to the
+/// engine (Windows). None if PDFium is missing.
+pub fn engine() -> Option<Pdfium> {
+    if let Some(d) = tessdata_dir() {
+        redactor_core::ocr::use_data(&d);
+    }
+    Pdfium::load(&pdfium_dir()?).ok()
+}
+
+fn pdfium_dir() -> Option<PathBuf> {
+    find(
+        "REDACTOR_PDFIUM",
+        &["", "../Frameworks"],
+        "vendor/pdfium",
+        &["libpdfium.dylib", "libpdfium.so", "pdfium.dll"],
+    )
+}
+
+fn tessdata_dir() -> Option<PathBuf> {
+    find("REDACTOR_TESSDATA", &["tessdata"], "vendor/tessdata", &["eng.traineddata"])
+}
+
+/// The first folder with one of `files`: the variable's, those `near` the
+/// program, or in development the repository's `dev`.
+fn find(var: &str, near: &[&str], dev: &str, files: &[&str]) -> Option<PathBuf> {
     let mut places: Vec<PathBuf> = Vec::new();
-    if let Some(d) = std::env::var_os("REDACTOR_PDFIUM") {
+    if let Some(d) = std::env::var_os(var) {
         places.push(d.into());
     }
     if let Ok(exe) = std::env::current_exe()
         && let Some(dir) = exe.parent()
     {
-        places.push(dir.to_path_buf());
-        places.push(dir.join("../Frameworks"));
+        places.extend(near.iter().map(|n| dir.join(n)));
         // Development: from target/… up to the repository. Not a fixed path: it would be in the app.
-        places.extend(dir.ancestors().take(4).map(|d| d.join("vendor/pdfium")));
+        places.extend(dir.ancestors().take(4).map(|d| d.join(dev)));
     }
-    places.into_iter().find(|p| {
-        ["libpdfium.dylib", "libpdfium.so", "pdfium.dll"]
-            .iter()
-            .any(|n| p.join(n).is_file())
-    })
+    places.into_iter().find(|p| files.iter().any(|n| p.join(n).is_file()))
 }
 
 /// Asks where to keep a result and writes it there; false if canceled.
