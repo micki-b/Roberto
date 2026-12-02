@@ -94,3 +94,61 @@ jobs:
         run: uv run --no-project --with reportlab --with pypdf --with pillow --with fpdf2 --with cryptography python scripts/make_fixtures.py
       - run: cargo test
       - run: cargo check -p roberto-app
+
+  # The installer, unsigned (signing is the release's), kept for a week to try
+  # on a PC. Installed, started and uninstalled here.
+  windows-installer:
+    runs-on: windows-2025
+    timeout-minutes: 75
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - uses: actions/cache@v6
+        with:
+          path: |
+            vendor/tesseract
+            vendor/tessdata
+          key: tesseract-${{ hashFiles('scripts/fetch-tesseract.sh', 'scripts/vcpkg/**') }}
+      - run: scripts/build-app-windows.sh
+      # PowerShell: it waits for the installer itself (bash couldn't start the
+      # program it had just written).
+      - name: Install, start and uninstall
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $setup = Get-Item target/release/bundle/nsis/*-setup.exe
+          Start-Process $setup.FullName -ArgumentList '/S' -Wait
+          $dir = Join-Path $env:LOCALAPPDATA 'Roberto'
+          $exe = Join-Path $dir 'roberto.exe'
+          if (!(Test-Path $exe)) { throw "roberto.exe wasn't installed in $dir" }
+          Get-ChildItem -Recurse -File $dir | ForEach-Object { $_.FullName.Substring($dir.Length + 1) }
+          $need = @('pdfium.dll', 'LICENSE.txt', 'THIRD_PARTY_NOTICES.md', 'tessdata/LICENSE.txt') +
+            ('eng', 'deu', 'fra', 'spa', 'ita', 'por', 'nld' | ForEach-Object { "tessdata/$_.traineddata" })
+          foreach ($f in $need) { if (!(Test-Path (Join-Path $dir $f))) { throw "$f is missing" } }
+          # Without PDFium it stops at once; started, it waits for the person.
+          $env:REDACTOR_NO_SAVED = '1'
+          $p = Start-Process $exe -PassThru
+          Start-Sleep 20
+          if ($p.HasExited) { throw "Roberto didn't stay open (exit code $($p.ExitCode))" }
+          Stop-Process -Id $p.Id -Force
+          $p.WaitForExit()
+          Start-Process (Join-Path $dir 'uninstall.exe') -ArgumentList '/S' -Wait
+          # It may hand over to a copy of itself.
+          for ($i = 0; $i -lt 30 -and (Test-Path $exe); $i++) { Start-Sleep 2 }
+          if (Test-Path $exe) { throw "The uninstaller left roberto.exe" }
+          Write-Output 'Installed, started for 20 seconds, uninstalled.'
+      - uses: actions/upload-artifact@v7
+        with:
+          name: windows-installer-unsigned
+          path: target/release/bundle/nsis/*-setup.exe
+          retention-days: 7
+          if-no-files-found: error
