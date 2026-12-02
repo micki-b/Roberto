@@ -61,7 +61,7 @@ Taken 2026-11-30: own repository (private then, public now); permissive dependen
 
 ## Next
 
-Apple Intelligence as an alternative model; Tesseract elsewhere; OCR layer on redacted scans.
+Apple Intelligence as an alternative model; Tesseract on Windows ([WINDOWS.md](WINDOWS.md)); OCR layer on redacted scans.
 
 ## Found
 

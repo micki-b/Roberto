@@ -12,4 +12,5 @@ Roberto (formerly Redactor; crates and variables keep that name) removes private
 - App: `scripts/build-app.sh` (universal; releases: docs/RELEASING.md; after dependency changes `python3 scripts/third-party-notices.py`); sandboxed, for the App Store: `scripts/build-app-store.sh --test`; to test, `cargo build -p roberto-app` and `ROBERTO_SCRIPT` (see main.rs). Screenshots: that window only, never the screen.
 - Window: `npm --prefix web run build`, or `node scripts/dev.mjs` for live reload. Release builds embed web/dist.
 - App Store texts: `docs/app-store/listing.md`. Keep it up to date: a change people can notice updates the description and promotional text where needed, and adds to "What's new" for the version in `CHANGELOG.md`. Respect the character limits.
+- Windows version in progress: docs/WINDOWS.md (plan, status, building on a PC).
 - Website (rupertlibrarian.com/roberto): `site/`, built by `node scripts/build-site.mjs`; pictures by `site/tools/shots.py`, made-up document only. Keep its claims in step with the published release.

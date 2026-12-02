@@ -56,3 +56,26 @@ jobs:
       - run: cargo check -p roberto-app
       # The Mac App Store edition.
       - run: cargo check -p roberto-app --features app-store
+
+  # Windows (docs/WINDOWS.md). Opening a document reads its pages, which needs OCR; Windows
+  # has none yet, so only the unit tests run here until Tesseract is in (phase 2).
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: scripts/fetch-pdfium.sh
+      - run: npm --prefix web ci
+      - run: npm --prefix web run build
+      - run: cargo test --lib
+      - run: cargo check -p roberto-app
