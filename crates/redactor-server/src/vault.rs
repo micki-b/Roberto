@@ -62,8 +62,8 @@ pub fn exists() -> bool {
 pub fn seal(key: &[u8; 32], plain: &[u8]) -> Result<Vec<u8>, Fail> {
     let mut nonce = [0u8; 12];
     getrandom::fill(&mut nonce).map_err(|e| e.to_string())?;
-    let sealed = ChaCha20Poly1305::new(Key::from_slice(key))
-        .encrypt(Nonce::from_slice(&nonce), plain)
+    let sealed = ChaCha20Poly1305::new(&Key::from(*key))
+        .encrypt(&Nonce::from(nonce), plain)
         .map_err(|_| "Encrypting failed.".to_string())?;
     Ok([nonce.to_vec(), sealed].concat())
 }
@@ -73,8 +73,9 @@ pub fn open(key: &[u8; 32], data: &[u8]) -> Result<Vec<u8>, Fail> {
         return Err("The saved list is damaged.".into());
     }
     let (nonce, sealed) = data.split_at(12);
-    ChaCha20Poly1305::new(Key::from_slice(key))
-        .decrypt(Nonce::from_slice(nonce), sealed)
+    let nonce = Nonce::try_from(nonce).map_err(|_| "The saved list is damaged.")?;
+    ChaCha20Poly1305::new(&Key::from(*key))
+        .decrypt(&nonce, sealed)
         .map_err(|_| "The saved list can't be decrypted.".into())
 }
 
