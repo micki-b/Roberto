@@ -33,6 +33,10 @@ APPLE_API_KEY=<Key ID> APPLE_API_ISSUER=<Issuer ID> APPLE_API_KEY_PATH=<path>/Au
 
 It ends with macOS's own verdict: both must say `accepted` and `source=Notarized Developer ID`.
 
+## Windows
+
+In progress ([WINDOWS.md](WINDOWS.md)): the Release workflow doesn't build for Windows yet. `scripts/build-app-windows.sh` builds the installer in Git Bash on a PC, unsigned there; signed only on GitHub, with Azure Artifact Signing (`scripts/windows-sign.ps1`), once the `release` environment has the Azure settings.
+
 ## Mac App Store
 
 The same app in the App Sandbox (`crates/roberto-app/tauri.appstore.conf.json`, `AppStore.entitlements`). Texts, answers and notes for the review: [app-store/listing.md](app-store/listing.md).
