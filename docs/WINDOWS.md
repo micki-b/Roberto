@@ -18,7 +18,7 @@ The engine is portable except reading pages; the window is web code, which Tauri
 
 | Where | Mac | Windows |
 |---|---|---|
-| Words on pictures | Vision | Tesseract 5.5, linked statically (C API; vcpkg, without curl and libarchive); pixels handed over in memory, no files |
+| Words on pictures | Vision | Tesseract 5.5, linked statically (C API; vcpkg, with copies of its ports in scripts/vcpkg/ports that leave out curl, libarchive and Leptonica's GIF, WebP and JPEG 2000); pixels handed over in memory, no files |
 | Bar codes | Vision | `rxing` (Apache-2.0); its places grown to the code's blank margin |
 | Faces | Vision | `Windows.Media.FaceAnalysis.FaceDetector` (part of Windows, local) |
 | Saved list's key | Keychain | Credential Manager (`keyring`'s `windows-native`) |

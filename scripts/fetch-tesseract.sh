@@ -7,9 +7,10 @@
 # into vendor/tesseract/ (lib/, licenses/). That takes a while the first time;
 # the result is kept until this script or the triplet changes.
 #
-# Without curl and libarchive (Tesseract's defaults: reading pictures from the
-# internet and data from archives) and without GIF, WebP and JPEG 2000 in
-# Leptonica: Roberto hands Tesseract pixels, nothing else.
+# Without curl and libarchive (reading pictures from the internet and data from
+# archives) and without GIF, WebP and JPEG 2000 in Leptonica: Roberto hands
+# Tesseract pixels, nothing else. vcpkg's ports require all of those, so
+# scripts/vcpkg/ports has copies of the two ports that leave them out.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 DATA="$ROOT/vendor/tessdata"
@@ -46,7 +47,7 @@ case "$(uname -s)" in MINGW*|MSYS*|CYGWIN*) ;; *) exit 0 ;; esac
 VCPKG_TAG=2026.10.16
 VCPKG_COMMIT=5d4a3dc90c0b3773f3bac81bf41297b54328f471
 OUT="$ROOT/vendor/tesseract"
-STAMP="$VCPKG_TAG $(cat "$0" "$ROOT/scripts/vcpkg/x64-windows-roberto.cmake" | sha256sum | cut -c1-16)"
+STAMP="$VCPKG_TAG $(find "$0" "$ROOT/scripts/vcpkg" -type f | LC_ALL=C sort | xargs cat | sha256sum | cut -c1-16)"
 if [ "$(cat "$OUT/VERSION" 2>/dev/null)" = "$STAMP" ]; then echo "Tesseract is already built"; exit 0; fi
 
 export VCPKG_DISABLE_METRICS=1
@@ -61,11 +62,13 @@ if [ "$(git -C "$VCPKG" rev-parse HEAD 2>/dev/null)" != "$VCPKG_COMMIT" ] || [ !
 fi
 TMP="$(mktemp -d)"; trap 'rm -rf "${TMP:?}"' EXIT
 # Not from the repository's folder: no vcpkg.json there to pick up.
-(cd "$TMP" && "$VCPKG/vcpkg.exe" install "tesseract[core]" "leptonica[core]" \
+(cd "$TMP" && "$VCPKG/vcpkg.exe" install tesseract \
   --classic --triplet x64-windows-roberto --clean-after-build \
-  --overlay-triplets="$(cygpath -w "$ROOT/scripts/vcpkg")" --x-install-root="$(cygpath -w "$TMP/installed")")
+  --overlay-triplets="$(cygpath -w "$ROOT/scripts/vcpkg")" \
+  --overlay-ports="$(cygpath -w "$ROOT/scripts/vcpkg/ports")" \
+  --x-install-root="$(cygpath -w "$TMP/installed")")
 BUILT="$TMP/installed/x64-windows-roberto"
-for unwanted in giflib libwebp openjpeg curl libarchive; do
+for unwanted in giflib libwebp openjpeg curl libarchive openssl; do
   if [ -d "$BUILT/share/$unwanted" ]; then echo "vcpkg built $unwanted, which Roberto must not contain." >&2; exit 1; fi
 done
 rm -rf "$OUT" && mkdir -p "$OUT/lib" "$OUT/licenses"

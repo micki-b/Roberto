@@ -85,7 +85,7 @@ jobs:
           path: |
             vendor/tesseract
             vendor/tessdata
-          key: tesseract-${{ hashFiles('scripts/fetch-tesseract.sh', 'scripts/vcpkg/*') }}
+          key: tesseract-${{ hashFiles('scripts/fetch-tesseract.sh', 'scripts/vcpkg/**') }}
       - run: scripts/fetch-pdfium.sh
       - run: scripts/fetch-tesseract.sh
       - run: npm --prefix web ci
