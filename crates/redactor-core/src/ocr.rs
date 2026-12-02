@@ -42,6 +42,33 @@ pub fn use_data(dir: &std::path::Path) {
     let _ = dir;
 }
 
+/// The languages scanned pages can be read in besides English, where the
+/// person picks one (Tesseract): its name there and the language's. Empty
+/// where pages are read in all languages at once (Vision).
+pub fn languages() -> Vec<(&'static str, &'static str)> {
+    #[cfg(any(windows, all(target_os = "macos", feature = "tesseract")))]
+    return tesseract::languages().into_iter().filter(|l| l.0 != "eng").collect();
+    #[cfg(not(any(windows, all(target_os = "macos", feature = "tesseract"))))]
+    Vec::new()
+}
+
+/// The one read besides English unless the person picks: the system's
+/// language if shipped ("eng": none). None where there is no choice.
+pub fn default_language() -> Option<&'static str> {
+    #[cfg(any(windows, all(target_os = "macos", feature = "tesseract")))]
+    return Some(tesseract::default_language());
+    #[cfg(not(any(windows, all(target_os = "macos", feature = "tesseract"))))]
+    None
+}
+
+/// Pages read from now on are read in English and `language` (one of
+/// [`languages`], "eng" for English only, None for the default).
+pub fn read_in(language: Option<&str>) {
+    #[cfg(any(windows, all(target_os = "macos", feature = "tesseract")))]
+    tesseract::read_in(language);
+    let _ = language;
+}
+
 pub fn available() -> bool {
     cfg!(any(target_os = "macos", windows))
 }

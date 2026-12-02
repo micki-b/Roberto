@@ -34,6 +34,15 @@ struct Web;
 
 const MAX_UPLOAD: usize = 512 * 1024 * 1024;
 
+/// For the window's wording and keys.
+const OS: &str = if cfg!(windows) {
+    "windows"
+} else if cfg!(target_os = "macos") {
+    "mac"
+} else {
+    "other"
+};
+
 type Reply = Result<Response, (StatusCode, String)>;
 
 fn bad(e: impl ToString) -> (StatusCode, String) {
@@ -243,6 +252,7 @@ fn file(uri: &Uri, token: &str, in_app: bool) -> Response {
         String::from_utf8_lossy(&f.data)
             .replace("__REDACTOR_TOKEN__", token)
             .replace("__REDACTOR_APP__", if in_app { "yes" } else { "no" })
+            .replace("__REDACTOR_OS__", OS)
             .into_bytes()
     } else {
         f.data.into_owned()

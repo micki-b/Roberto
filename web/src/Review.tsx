@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type MouseEvent as Click } from 'react'
-import { call, download, inApp, type Doc, type Match, type Snapshot, type State } from './api'
+import { call, command, download, inApp, type Doc, type Match, type Snapshot, type State } from './api'
 import { KINDS, kindName, masked } from './kinds'
 import type { Focus } from './Viewer'
 
@@ -133,7 +133,7 @@ export function Review(p: Props) {
       if ((e.target as Element).closest?.('input:not([type=checkbox]), textarea, select')) return
       if (document.querySelector('dialog[open]')) return
       if (e.key === 'Escape') setMarked(new Set())
-      else if (e.key === 'a' && e.metaKey && !e.shiftKey && !e.altKey && !document.querySelector('pre.text')) {
+      else if (e.key === 'a' && command(e) && !e.shiftKey && !e.altKey && !document.querySelector('pre.text')) {
         e.preventDefault()
         setMarked(new Set(listed.map((m) => m.id)))
       }
@@ -292,10 +292,10 @@ function GroupView({ g, open, toggle, pick, snap, focus, onFocus, onStates }: Pr
   const shown = (text: string) => (held ? text : masked(g.kind, text))
   const all = (s: State) => g.items.every((m) => m.state === s)
   const several = g.items.length > 1
-  /** Shift and Command select; a plain click does what the row does, and is where a range begins. */
+  /** Shift and Command (Ctrl on Windows) select; a plain click does what the row does, and is where a range begins. */
   const click = (row: string, its: number[], plain: () => void) => (e: Click) => {
     if (pick && e.shiftKey) return pick.select(row, its, 'range')
-    if (pick && e.metaKey) return pick.select(row, its, 'toggle')
+    if (pick && command(e)) return pick.select(row, its, 'toggle')
     pick?.anchor(row)
     plain()
   }

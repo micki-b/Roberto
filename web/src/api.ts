@@ -11,6 +11,8 @@ export interface Settings {
   aiUrl: string
   aiModel: string | null
   picturesOnly: boolean
+  /** Read scanned pages in English and this ('eng': English only; null: the default). */
+  scanLanguage: string | null
 }
 export interface Page { width: number; height: number; problem: string | null; picture: boolean; scanned: boolean }
 export interface Doc {
@@ -30,6 +32,9 @@ export interface Snapshot {
   job: { what: string; done: number; total: number } | null
   error: string | null; scanCurrent: boolean; scannedOnce: boolean; searchMs: number | null; version: string; edition: string; blocked: string | null
   exports: Export[]
+  /** What scanned pages can be read in besides English; empty: no choice (all at once). */
+  languages: { id: string; name: string }[]
+  defaultLanguage: string | null
 }
 
 const token = document.querySelector<HTMLMetaElement>('meta[name=redactor-token]')?.content ?? ''
@@ -55,6 +60,19 @@ export const upload = async (file: File) =>
   request('POST', '/docs?name=' + encodeURIComponent(file.name), await file.arrayBuffer(), 'application/octet-stream')
 
 export const inApp = document.querySelector<HTMLMetaElement>('meta[name=redactor-app]')?.content === 'yes'
+
+/** The system the engine runs on, which is the one the window is on. In
+ * development (no value filled in), the browser's. */
+const os = document.querySelector<HTMLMetaElement>('meta[name=redactor-os]')?.content ?? ''
+export const onWindows = os.startsWith('__') ? navigator.userAgent.includes('Windows') : os === 'windows'
+/** For “on this Mac”. */
+export const computer = onWindows ? 'PC' : 'Mac'
+/** Where the saved list's key is. */
+export const keyStore = onWindows ? 'Credential Manager' : 'Keychain'
+/** A shortcut with ⌘, or Ctrl on Windows: shortcut('A'). */
+export const shortcut = (k: string) => (onWindows ? 'Ctrl+' : '⌘') + k
+/** ⌘ held (Ctrl on Windows), without the other. */
+export const command = (e: { metaKey: boolean; ctrlKey: boolean }) => (onWindows ? e.ctrlKey && !e.metaKey : e.metaKey && !e.ctrlKey)
 
 export async function blobUrl(path: string): Promise<string> {
   return URL.createObjectURL(await (await request('GET', path)).blob())

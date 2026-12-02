@@ -30,19 +30,19 @@ The engine is portable except reading pages; the window is web code, which Tauri
 
 Fail closed as on the Mac: if Tesseract, a language's data or the face detector is missing or fails, reading the page is `Unsupported`. Words Tesseract reads with a confidence below 80 make what is found in them `unsure`. Tesseract doesn't read handwriting, which Vision partly does; Help and the README say so.
 
-Seven languages at once make Tesseract several times slower, so it reads English and the system's language (phase 3: the person picks). The seven `best` files are 67 MB.
+Seven languages at once make Tesseract several times slower, so it reads English and one more: the system's language, unless the person picks another under Documents (a change applies to PDFs added after it). The seven `best` files are 67 MB.
 
 On the made-up documents, each opened alone, Tesseract and rxing find what Vision finds (147 findings, boxes within 3 pt; bar codes within 1 pt). Tesseract read one address right that Vision misread; on the fax-quality scan it marks four findings `unsure`.
 
-Tesseract opens its language data with the system's code page: under a folder whose name has letters outside it (a user name with umlauts, in the per-user install folder), it fails, as `Unsupported`. Phase 3 gives the app a manifest with the UTF-8 code page.
+Tesseract opens its language data with the process's code page. The app's manifest (`crates/roberto-app/windows/roberto.manifest`) sets UTF-8, so a folder name with letters such as ü works (a user name, in the per-user install folder). Programs without it (tests, the development server) fail there, as `Unsupported`.
 
-**Nothing leaves the PC:** WebView2 checks addresses with SmartScreen unless told not to (`--disable-features=msSmartScreenProtection`). Confirm with a network monitor on the PC that Roberto connects to nothing but a local AI.
+**Nothing leaves the PC:** WebView2 checks addresses with SmartScreen unless told not to; wry starts it with `--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection`, so Roberto passes no browser arguments of its own (they would replace those). Confirm with a network monitor on the PC that Roberto connects to nothing but a local AI.
 
 ## Phases
 
 1. **Builds and unit tests on Windows** — done. `fetch-pdfium.sh` fetches `pdfium.dll` in Git Bash; `icons/icon.ico` (`docs/icon-concepts/make-ico.py`); a Windows job in CI; `.gitattributes` keeps scripts LF. Opening a document fails as `Unsupported` there, because every page is read.
-2. **Reading pages** — in review. `ocr/tesseract.rs`, `ocr/codes.rs` (rxing), `ocr/faces.rs`; `scripts/fetch-tesseract.sh` (language data everywhere; on Windows Tesseract built with vcpkg into `vendor/tesseract`, linked by `crates/redactor-core/build.rs`); the server and app tell the engine where the language data is (`ocr::use_data`). The whole `cargo test` runs in the Windows job. Faces: no made-up document has one, so they are tried on the PC. The `tesseract` feature runs Tesseract and rxing on a Mac, to work on them there.
-3. **The app** — language choice in Settings, UTF-8 code page in the manifest, `tessdata` next to `roberto.exe`, window address, title bar, menu (Exit, no Hide; About as a dialog with the support link), `support::open` with `ShellExecuteW`, saved list, Ctrl and wording ("this PC", Credential Manager) in Help and Setup, edition in the status bar, WebView2's SmartScreen off.
+2. **Reading pages** — done. `ocr/tesseract.rs`, `ocr/codes.rs` (rxing), `ocr/faces.rs`; `scripts/fetch-tesseract.sh` (language data everywhere; on Windows Tesseract built with vcpkg into `vendor/tesseract`, linked by `crates/redactor-core/build.rs`); the server and app tell the engine where the language data is (`ocr::use_data`). The whole `cargo test` runs in the Windows job. Faces: no made-up document has one, so they are tried on the PC. The `tesseract` feature runs Tesseract and rxing on a Mac, to work on them there.
+3. **The app** — in review. Language choice under Documents (`scan_language`); manifest with the UTF-8 code page; `tauri.windows.conf.json` puts `pdfium.dll` and `tessdata` next to `roberto.exe`; window address `http://roberto.localhost/`; Windows' title bar; menu File ▸ Exit and Help (F1, Support, About as a dialog with the support link); `support::open` with `ShellExecuteW`; saved list in `%APPDATA%\Redactor`, key in Credential Manager; the page knows the system (`redactor-os`): Ctrl, F1 and wording in Help, Setup and tooltips; edition "Windows" in the status bar. To try on the PC: the window, menu, About, the support link, saving, the saved list, closing with documents open, a folder name with ü, faces.
 4. **Installer and signing** — NSIS bundle, WebView2 bootstrapper embedded, `bundle.windows.signCommand` → `scripts/windows-sign.ps1` (as Rupert's) for `roberto.exe`, `pdfium.dll`, the uninstaller and the installer; `signtool verify /pa` on each. `scripts/build-app-windows.sh`.
 5. **Release** — a Windows job in `release.yml` (`environment: release`, `id-token: write`) adds the `.exe` to the draft and `SHA256SUMS.txt`; third-party notices for Windows crates, Tesseract, Leptonica and their image libraries; RELEASING, DESIGN, README, PRIVACY, CHANGELOG and the website.
 
@@ -60,12 +60,12 @@ uv run --no-project --with reportlab --with pypdf --with pillow --with fpdf2 --w
 cargo test
 ```
 
-The app builds (`cargo build -p roberto-app`), but its window stays empty until phase 3: it only allows the Mac's address. Start test copies with `REDACTOR_NO_SAVED=1`, and use only made-up documents (`scripts/make_fixtures.py`), as on the Mac.
+The app: `cargo build -p roberto-app` (after both fetch scripts: it copies `pdfium.dll` and `tessdata` next to the program), then `REDACTOR_NO_SAVED=1 target/debug/roberto.exe`. Start test copies with `REDACTOR_NO_SAVED=1`, and use only made-up documents (`scripts/make_fixtures.py`), as on the Mac.
 
 On a Mac, Windows' way of reading pages (Vision still finds faces): `brew install tesseract`, `scripts/fetch-tesseract.sh`, then `cargo test -p redactor-core --features tesseract`.
 
-From a Mac, a quick check that it still compiles for Windows (`rustup target add x86_64-pc-windows-msvc`; `llvm-rc` from Homebrew's `llvm`):
+From a Mac, a quick check that it still compiles for Windows (`rustup target add x86_64-pc-windows-msvc`; `llvm-rc` from Homebrew's `llvm`; without the Windows files to bundle, which aren't on a Mac):
 
 ```sh
-PATH="$(brew --prefix llvm)/bin:$PATH" cargo check --workspace --target x86_64-pc-windows-msvc
+TAURI_CONFIG='{"bundle":{"resources":null}}' PATH="$(brew --prefix llvm)/bin:$PATH" cargo check --workspace --target x86_64-pc-windows-msvc
 ```

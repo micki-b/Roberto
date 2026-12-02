@@ -1,4 +1,4 @@
-import type { Snapshot } from './api'
+import { onWindows, type Snapshot } from './api'
 
 const n = (count: number, one: string, many = one + 's') => `${count.toLocaleString()} ${count === 1 ? one : many}`
 
@@ -29,7 +29,7 @@ export function StatusBar({ snap, onHelp }: { snap: Snapshot; onHelp: () => void
   return (
     <footer className="status">
       <span>Roberto {snap.version} · {snap.edition}</span>
-      <button className="plain" title="Help (⌘?)" aria-label="Help" onClick={onHelp}>
+      <button className="plain" title={`Help (${onWindows ? 'F1' : '⌘?'})`} aria-label="Help" onClick={onHelp}>
         <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" aria-hidden="true">
           <circle cx="8" cy="8" r="6.6" />
           <path d="M6.1 6.3a1.95 1.95 0 1 1 2.9 1.7c-.7.4-1 .8-1 1.5" />

@@ -1,6 +1,7 @@
-//! Roberto, the Mac app: one window on the same API the development server
-//! has. The window's requests are handed over inside the process
-//! (`roberto://localhost`), so nothing listens on the network.
+//! Roberto, the app: one window on the same API the development server has.
+//! The window's requests are handed over inside the process
+//! (`roberto://localhost`; `http://roberto.localhost` in WebView2), so nothing
+//! listens on the network.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
@@ -17,6 +18,10 @@ use tauri::{AppHandle, Manager, WebviewUrl, WebviewWindowBuilder, WindowEvent};
 use tauri_plugin_dialog::{DialogExt, MessageDialogButtons, MessageDialogKind};
 use tower::ServiceExt;
 
+/// WebView2 gives the app's own scheme this address.
+#[cfg(windows)]
+const HOME: &str = "http://roberto.localhost/";
+#[cfg(not(windows))]
 const HOME: &str = "roberto://localhost/";
 const QUIT: &str = "quit";
 const HELP: &str = "help";
@@ -56,7 +61,7 @@ fn main() {
             if e.id() == QUIT {
                 leave(app);
             } else if e.id() == ABOUT {
-                support::about();
+                support::about(app);
             } else if e.id() == SUPPORT {
                 support::open();
             } else if e.id() == HELP
@@ -139,11 +144,12 @@ fn leave(app: &AppHandle) {
         return app.exit(0);
     }
     let handle = app.clone();
+    let verb = if cfg!(windows) { "Close" } else { "Quit" };
     app.dialog()
         .message("Open documents and what you decided about them aren't kept. Results you saved stay.")
-        .title("Quit Roberto?")
+        .title(format!("{verb} Roberto?"))
         .kind(MessageDialogKind::Warning)
-        .buttons(MessageDialogButtons::OkCancelCustom("Quit".into(), "Cancel".into()))
+        .buttons(MessageDialogButtons::OkCancelCustom(verb.into(), "Cancel".into()))
         .show(move |yes| {
             if yes {
                 handle.exit(0);
@@ -151,6 +157,36 @@ fn leave(app: &AppHandle) {
         });
 }
 
+/// Windows: File and Help. WebView2 handles cutting, copying and pasting
+/// itself, and the title bar has the window's buttons.
+#[cfg(windows)]
+fn menu(app: &AppHandle) -> tauri::Result<Menu<tauri::Wry>> {
+    let line = || PredefinedMenuItem::separator(app);
+    Menu::with_items(
+        app,
+        &[
+            &Submenu::with_items(
+                app,
+                "&File",
+                true,
+                &[&MenuItem::with_id(app, QUIT, "E&xit", true, None::<&str>)?],
+            )?,
+            &Submenu::with_items(
+                app,
+                "&Help",
+                true,
+                &[
+                    &MenuItem::with_id(app, HELP, "Roberto &Help", true, Some("F1"))?,
+                    &MenuItem::with_id(app, SUPPORT, "Roberto &Support", true, None::<&str>)?,
+                    &line()?,
+                    &MenuItem::with_id(app, ABOUT, "&About Roberto", true, None::<&str>)?,
+                ],
+            )?,
+        ],
+    )
+}
+
+#[cfg(not(windows))]
 fn menu(app: &AppHandle) -> tauri::Result<Menu<tauri::Wry>> {
     let line = || PredefinedMenuItem::separator(app);
     Menu::with_items(

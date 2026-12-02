@@ -208,6 +208,10 @@ pub struct Settings {
     pub ai_model: Option<String>,
     /// Export every page as a picture.
     pub pictures_only: bool,
+    /// Read scanned pages in English and this language, where the person picks
+    /// one ([`crate::ocr::languages`]; "eng": English only). None: the system's.
+    #[serde(default)]
+    pub scan_language: Option<String>,
 }
 
 impl Default for Settings {
@@ -224,6 +228,7 @@ impl Default for Settings {
             ai_url: "http://127.0.0.1:1234".into(),
             ai_model: None,
             pictures_only: false,
+            scan_language: None,
         }
     }
 }

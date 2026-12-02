@@ -8,6 +8,7 @@ use redactor_core::detect::{Finding, Kind, Source};
 use redactor_core::error::Error;
 use redactor_core::export::{Job, Problem, export};
 use redactor_core::geom::Rect;
+use redactor_core::ocr;
 use redactor_core::pdfium::Pdfium;
 use redactor_core::session::{Document, Match, Settings, State, labels, scan};
 use serde::Serialize;
@@ -71,7 +72,13 @@ pub struct Exported {
 // MARK: - What the window sees
 
 /// Where this copy comes from.
-const EDITION: &str = if cfg!(feature = "app-store") { "App Store" } else { "GitHub" };
+const EDITION: &str = if cfg!(feature = "app-store") {
+    "App Store"
+} else if cfg!(windows) {
+    "Windows"
+} else {
+    "GitHub"
+};
 
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -92,6 +99,16 @@ pub struct Snapshot {
     blocked: Option<String>,
     exports: Vec<ExportView>,
     kinds: Vec<KindView>,
+    /// What scanned pages can be read in besides English; empty: no choice.
+    languages: Vec<LanguageView>,
+    /// The one read unless the person picks ("eng": none).
+    default_language: Option<&'static str>,
+}
+
+#[derive(Serialize)]
+struct LanguageView {
+    id: &'static str,
+    name: &'static str,
 }
 
 #[derive(Serialize)]
@@ -147,6 +164,15 @@ struct KindView {
 
 pub type Outcome<T> = Result<T, String>;
 
+/// The scanned pages' language must be one offered here.
+fn language(s: &Settings) -> Outcome<()> {
+    match s.scan_language.as_deref() {
+        None => Ok(()),
+        Some(l) if l == "eng" || ocr::languages().iter().any(|o| o.0 == l) => Ok(()),
+        Some(_) => Err("Scanned pages can't be read in that language here.".into()),
+    }
+}
+
 // MARK: - Actions
 
 impl App {
@@ -160,6 +186,10 @@ impl App {
             Ok(None) => {}
             Err(e) => inner.error = Some(format!("Your saved list wasn't loaded. {e}")),
         }
+        if language(&inner.settings).is_err() {
+            inner.settings.scan_language = None;
+        }
+        ocr::read_in(inner.settings.scan_language.as_deref());
         App {
             pdfium,
             inner: Arc::new(Mutex::new(inner)),
@@ -238,6 +268,11 @@ impl App {
                     label: kind.label(),
                 })
                 .collect(),
+            languages: ocr::languages()
+                .into_iter()
+                .map(|(id, name)| LanguageView { id, name })
+                .collect(),
+            default_language: ocr::default_language(),
         }
     }
 
@@ -326,14 +361,18 @@ impl App {
             s.settings = settings;
             s.remember = true;
         }
+        ocr::read_in(s.settings.scan_language.as_deref());
     }
 
     pub fn set_settings(&self, new: Settings) -> Outcome<()> {
         LocalAi::new(&new.ai_url, None).map_err(|e| e.to_string())?;
+        language(&new)?;
         let mut s = self.lock();
         if s.settings == new {
             return Ok(());
         }
+        // For documents opened from now on.
+        ocr::read_in(new.scan_language.as_deref());
         let same_search = s.settings.terms == new.terms
             && s.settings.kinds == new.kinds
             && s.settings.rules == new.rules
@@ -661,5 +700,27 @@ impl Inner {
         }
         self.matches = new;
         self.edits += 1;
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn only_languages_offered() {
+        let with = |l: Option<&str>| {
+            language(&Settings {
+                scan_language: l.map(str::to_string),
+                ..Settings::default()
+            })
+        };
+        assert!(with(None).is_ok());
+        assert!(with(Some("eng")).is_ok());
+        assert!(with(Some("../eng")).is_err());
+        assert!(with(Some("eng+deu")).is_err());
+        for (id, _) in ocr::languages() {
+            assert!(with(Some(id)).is_ok());
+        }
     }
 }

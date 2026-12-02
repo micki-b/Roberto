@@ -2,13 +2,13 @@
 //! pixels are handed over in memory; nothing is written anywhere.
 //!
 //! Language data (`*.traineddata`, from tessdata_best) is where [`use_data`]
-//! says. English is always read, and the system's language if it is one of
-//! those shipped.
+//! says. English is always read, and one more language: the one the person
+//! picked ([`read_in`]), or else the system's if it is shipped.
 
 use std::cell::RefCell;
 use std::ffi::{CStr, CString, c_char, c_float, c_int, c_void};
 use std::path::{Path, PathBuf};
-use std::sync::OnceLock;
+use std::sync::{OnceLock, RwLock};
 
 use super::Word;
 use crate::error::{Error, Result, unsupported};
@@ -18,15 +18,15 @@ use crate::pdfium::Bitmap;
 /// Words read with less confidence (0–100) need a look.
 const SURE: f32 = 80.;
 
-/// The languages shipped, as Tesseract names them, with their ISO 639-1 codes.
-const LANGUAGES: [(&str, &str); 7] = [
-    ("eng", "en"),
-    ("deu", "de"),
-    ("fra", "fr"),
-    ("spa", "es"),
-    ("ita", "it"),
-    ("por", "pt"),
-    ("nld", "nl"),
+/// The languages shipped: Tesseract's name, the ISO 639-1 code, the name.
+const LANGUAGES: [(&str, &str, &str); 7] = [
+    ("eng", "en", "English"),
+    ("deu", "de", "German"),
+    ("fra", "fr", "French"),
+    ("spa", "es", "Spanish"),
+    ("ita", "it", "Italian"),
+    ("por", "pt", "Portuguese"),
+    ("nld", "nl", "Dutch"),
 ];
 
 // MARK: - The C API (tesseract/capi.h)
@@ -263,9 +263,29 @@ fn collect(api: *mut TessBaseAPI, width: f64, height: f64) -> Result<Vec<Word>> 
 // MARK: - Language data
 
 static DATA: OnceLock<PathBuf> = OnceLock::new();
+/// The language read besides English (Tesseract's name; "eng": none).
+static CHOSEN: RwLock<Option<String>> = RwLock::new(None);
 
 pub fn use_data(dir: &Path) {
     let _ = DATA.set(dir.to_path_buf());
+}
+
+/// Tesseract's name and the language's, for each shipped.
+pub fn languages() -> Vec<(&'static str, &'static str)> {
+    LANGUAGES.iter().map(|l| (l.0, l.2)).collect()
+}
+
+/// The system's language if it is shipped, else English.
+pub fn default_language() -> &'static str {
+    system_language()
+        .and_then(|lang| LANGUAGES.iter().find(|l| l.1 == lang))
+        .map_or("eng", |l| l.0)
+}
+
+/// Pages read from now on are read in English and `language` (None: the
+/// default).
+pub fn read_in(language: Option<&str>) {
+    *CHOSEN.write().unwrap_or_else(std::sync::PoisonError::into_inner) = language.map(str::to_string);
 }
 
 /// The folder with the language data, and the languages to read ("eng+deu").
@@ -279,20 +299,27 @@ fn data() -> Result<(PathBuf, String)> {
             "Reading scanned pages needs Tesseract's language data, which is missing. Reinstalling Roberto may help.",
         );
     };
-    let mut languages = vec!["eng"];
-    if let Some(lang) = system_language()
-        && let Some((name, _)) = LANGUAGES.iter().find(|(_, code)| *code == lang)
-        && *name != "eng"
-    {
-        // Shipped, so it must be there.
-        if !dir.join(format!("{name}.traineddata")).is_file() {
-            return unsupported(
-                "Reading scanned pages needs Tesseract's language data, which is incomplete. Reinstalling Roberto may help.",
-            );
-        }
-        languages.push(name);
+    let chosen = CHOSEN
+        .read()
+        .unwrap_or_else(std::sync::PoisonError::into_inner)
+        .clone();
+    let name = match chosen.as_deref() {
+        Some(n) => n,
+        None => default_language(),
+    };
+    if !LANGUAGES.iter().any(|l| l.0 == name) {
+        return unsupported("Scanned pages can't be read in the language chosen.");
     }
-    Ok((dir, languages.join("+")))
+    if name == "eng" {
+        return Ok((dir, "eng".into()));
+    }
+    // Shipped, so it must be there.
+    if !dir.join(format!("{name}.traineddata")).is_file() {
+        return unsupported(
+            "Reading scanned pages needs Tesseract's language data, which is incomplete. Reinstalling Roberto may help.",
+        );
+    }
+    Ok((dir, format!("eng+{name}")))
 }
 
 /// The two-letter code of the system's language.

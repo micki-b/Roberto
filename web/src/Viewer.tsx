@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type PointerEvent } from 'react'
-import { blobUrl, call, getJson, type Doc, type Export, type Match, type Rect, type Snapshot, type State } from './api'
+import { blobUrl, call, command, getJson, shortcut, type Doc, type Export, type Match, type Rect, type Snapshot, type State } from './api'
 import { kindName, masked } from './kinds'
 
 /** What was clicked last; `onPage` when that was on the page, which the list then follows. */
@@ -18,7 +18,7 @@ interface Props {
   onFiles: (f: Iterable<File>) => void
 }
 
-/** Zoom stays within these; the buttons and ⌘+ and ⌘− go in steps. */
+/** Zoom stays within these; the buttons and ⌘+ and ⌘− (Ctrl on Windows) go in steps. */
 const ZOOM = { min: 0.5, max: 3, step: 0.25 }
 const clamp = (z: number) => Math.min(ZOOM.max, Math.max(ZOOM.min, z))
 /** Screen pixels per point of the page at 100%. */
@@ -77,9 +77,9 @@ export function Viewer(p: Props) {
         )}
         {view !== 'text' && (
           <span className="zoom">
-            <button aria-label="Smaller" title="Smaller (⌘−)" onClick={() => step(-1)}>−</button>
+            <button aria-label="Smaller" title={`Smaller (${shortcut('−')})`} onClick={() => step(-1)}>−</button>
             <span title="Double-click to fit the width" onDoubleClick={fit}>{Math.round(zoom * 100)}%</span>
-            <button aria-label="Larger" title="Larger (⌘+)" onClick={() => step(1)}>+</button>
+            <button aria-label="Larger" title={`Larger (${shortcut('+')})`} onClick={() => step(1)}>+</button>
           </span>
         )}
       </div>
@@ -103,14 +103,14 @@ export function Viewer(p: Props) {
   )
 }
 
-/** ⌘+ (or ⌘=, without Shift) and ⌘−, while there are pages to zoom. */
+/** ⌘+ (or ⌘=, without Shift) and ⌘− (Ctrl on Windows), while there are pages to zoom. */
 function useZoomKeys(on: boolean, step: (by: number) => void) {
   useEffect(() => {
     if (!on) return
     const keys = (e: KeyboardEvent) => {
       const by = e.key === '+' || e.key === '=' ? 1 : e.key === '-' ? -1 : 0
       // Not behind the help window.
-      if (!by || !e.metaKey || e.ctrlKey || e.altKey || document.querySelector('dialog[open]')) return
+      if (!by || !command(e) || e.altKey || document.querySelector('dialog[open]')) return
       e.preventDefault()
       step(by)
     }

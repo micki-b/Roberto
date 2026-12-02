@@ -31,7 +31,8 @@ code { font: 12px ui-monospace, "SF Mono", monospace; }
 .app { display: flex; flex-direction: column; height: 100vh; }
 .app.dropping .viewer { box-shadow: inset 0 0 0 3px var(--accent); }
 header { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 10px; height: 34px; flex: none; padding: 0 12px 0 16px; border-bottom: 1px solid var(--line); background: var(--panel); user-select: none; -webkit-user-select: none; cursor: default; }
-header.in-app { padding-left: 82px; } header button { padding: 1px 8px; }
+header.in-app { padding-left: 82px; }
+.language { display: flex; align-items: center; gap: 8px; margin-top: 8px; white-space: nowrap; } .language select { flex: 1; } header button { padding: 1px 8px; }
 h1 { font-size: 13px; font-weight: 650; color: var(--quiet); }
 main { flex: 1; min-height: 0; display: grid; grid-template-columns: min(var(--left), 38vw) 7px minmax(0, 1fr) 7px min(var(--right), 38vw); }
 .splitter { cursor: col-resize; touch-action: none; background: linear-gradient(var(--line), var(--line)) center / 1px 100% no-repeat; }

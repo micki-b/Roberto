@@ -1,6 +1,8 @@
 //! The support page: the one address Roberto opens, in the browser. And the
 //! About panel, made here because Tauri's can't hold a link.
 
+use tauri::AppHandle;
+
 /// Also in web/src/Help.tsx, which links to it.
 pub const URL: &str = "https://rupertlibrarian.com/roberto/support/";
 
@@ -17,7 +19,7 @@ pub fn open() {
 /// The standard panel (name, icon, version and copyright come from the app
 /// itself), with what Roberto does and the support link below.
 #[cfg(target_os = "macos")]
-pub fn about() {
+pub fn about(_: &AppHandle) {
     use objc2::MainThreadMarker;
     use objc2::runtime::AnyObject;
     use objc2_app_kit::{
@@ -56,8 +58,39 @@ pub fn about() {
     }
 }
 
-// Roberto is a Mac app; elsewhere these do nothing.
-#[cfg(not(target_os = "macos"))]
+#[cfg(windows)]
+pub fn open() {
+    use windows::Win32::UI::Shell::ShellExecuteW;
+    use windows::Win32::UI::WindowsAndMessaging::SW_SHOWNORMAL;
+    use windows::core::{HSTRING, w};
+
+    // SAFETY: plain strings that live through the call; the browser opens it.
+    unsafe {
+        ShellExecuteW(None, w!("open"), &HSTRING::from(URL), None, None, SW_SHOWNORMAL);
+    }
+}
+
+/// Windows has no standard panel: a dialog, with a button for the support page.
+#[cfg(windows)]
+pub fn about(app: &AppHandle) {
+    use tauri_plugin_dialog::{DialogExt, MessageDialogButtons};
+
+    let version = &app.package_info().version;
+    app.dialog()
+        .message(format!(
+            "Roberto {version}\n\nRemoves private information from PDFs. Everything stays on this PC.\n\n© 2026 Micki Braun. MIT License."
+        ))
+        .title("About Roberto")
+        .buttons(MessageDialogButtons::OkCancelCustom("Roberto Support".into(), "OK".into()))
+        .show(|support| {
+            if support {
+                open();
+            }
+        });
+}
+
+// Elsewhere these do nothing.
+#[cfg(not(any(target_os = "macos", windows)))]
 pub fn open() {}
-#[cfg(not(target_os = "macos"))]
-pub fn about() {}
+#[cfg(not(any(target_os = "macos", windows)))]
+pub fn about(_: &AppHandle) {}

@@ -47,6 +47,10 @@ Optional. Loopback literal addresses only, no proxy, no redirects. **An address 
 
 `roberto://localhost` goes to the API's router in the process: no port. The page can't leave that address, of the Tauri commands it may use only those that drag and zoom the window by the title bar, which it draws itself, and the CSP is the server's. Saving asks with a panel. Closing or Quit asks if documents are open (quitting from the Dock doesn't). PDFium is in Frameworks, signed with the app; with the hardened runtime, no other library loads. In debug builds `ROBERTO_SCRIPT` runs a script in the window (`drive` in main.rs).
 
+On Windows the address is `http://roberto.localhost` (WebView2's for the app's scheme), Windows draws the title bar, and the menu has File ▸ Exit and Help (F1, Support, About as a dialog). The page learns the system from the server (`redactor-os`) for its keys (Ctrl for ⌘) and wording (this PC, Credential Manager). The manifest (`windows/roberto.manifest`) sets UTF-8 as the code page, which Tesseract opens its data with. `tauri.windows.conf.json` puts `pdfium.dll` and `tessdata` next to `roberto.exe`. The saved list is in `%APPDATA%\Redactor`, its key in Credential Manager. WebView2's SmartScreen check is off (wry's default).
+
+Where Tesseract reads pages, Setup offers English and one of six more (`scan_language` in the settings, None: the system's); a change applies to PDFs added after it, as pages are read on opening. Vision reads all at once and offers no choice.
+
 The App Store edition is the same app in the App Sandbox: files the person picks, and outgoing connections (the local AI). `app-store` builds the window's files in, in debug builds too, as the sandbox can't read `web/dist`. A sandboxed copy has its own saved list (its container) and its own Keychain entry, so that forgetting there can't delete the other copy's key.
 
 Icon: `docs/icon-concepts/make-icon.py`; 16 and 32 px have their own drawing. It also draws the owl of the welcome screen (`web/public/roberto-owl.png`).
@@ -61,7 +65,7 @@ Taken 2026-11-30: own repository (private then, public now); permissive dependen
 
 ## Next
 
-Apple Intelligence as an alternative model; Tesseract on Windows ([WINDOWS.md](WINDOWS.md)); OCR layer on redacted scans.
+Apple Intelligence as an alternative model; the Windows version ([WINDOWS.md](WINDOWS.md)); OCR layer on redacted scans.
 
 ## Found
 
@@ -69,7 +73,7 @@ Rows select like a Mac list (Command, Shift, ⌘A, Esc, or their checkboxes); th
 
 ## Status bar and help
 
-The status bar shows the version, the edition (App Store or GitHub, from the `app-store` feature) and counts only. The search time is the engine's, for the last finished search; reading documents, which happens on opening, isn't in it. Help is a dialog in the page (`Help.tsx`); the app's Help menu opens it with an event. Keep it in step with the README. The support page (`support.rs`, `Help.tsx`) is the one address the app opens, in the browser; the window itself never leaves its own page. The app makes its own About panel call there, as Tauri's can't hold a link.
+The status bar shows the version, the edition (App Store, GitHub or Windows) and counts only. The search time is the engine's, for the last finished search; reading documents, which happens on opening, isn't in it. Help is a dialog in the page (`Help.tsx`); the app's Help menu opens it with an event. Keep it in step with the README. The support page (`support.rs`, `Help.tsx`) is the one address the app opens, in the browser; the window itself never leaves its own page. The app makes its own About panel call there, as Tauri's can't hold a link.
 
 ## Exact-text fields
 
