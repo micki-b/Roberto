@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.2 — unreleased
+## 0.1.2 — 2026-12-02
 
 - Roberto for Windows: a signed installer for Windows 10 and 11 (x64). Scans are read with Tesseract, in English and one more language, chosen under Documents.
 - The status bar says whether this is the App Store or the GitHub version.
