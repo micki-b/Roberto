@@ -131,9 +131,10 @@ export function App() {
         addFiles(e.dataTransfer.files)
       }}
     >
-      {/* The Mac app's title bar: the window's own buttons are drawn over it. Windows draws its own above. */}
+      {/* The Mac app's title bar: the window's own buttons are drawn over it. Windows draws its own above,
+          with the name, so there the bar has only Start over. */}
       <header className={inApp && !onWindows ? 'in-app' : ''} data-tauri-drag-region={inApp && !onWindows ? 'deep' : undefined}>
-        <h1>Roberto</h1>
+        {!(inApp && onWindows) && <h1>Roberto</h1>}
         <span className="grow" />
         <StartOver onYes={() => act(() => call('POST', '/reset'))} />
       </header>

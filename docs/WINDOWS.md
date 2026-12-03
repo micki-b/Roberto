@@ -25,7 +25,7 @@ The engine is portable except reading pages; the window is web code, which Tauri
 | Saved list | `~/Library/Application Support/Redactor` | `%APPDATA%\Redactor` |
 | PDFium | `Frameworks/libpdfium.dylib` | `pdfium.dll` next to `roberto.exe`, signed |
 | Window address | `roberto://localhost/` | `http://roberto.localhost/` (WebView2) |
-| Title bar | drawn by the page | Windows' own; no room for the Mac's buttons |
+| Title bar | drawn by the page | Windows' own; no room for the Mac's buttons. The page's bar below it has only Start over (0.1.3) |
 | Keys | ⌘ | Ctrl; F1 for Help |
 | Menu | menu bar | none (0.1.3): the window's ✕, F1 and the question mark; Help ends with About |
 
