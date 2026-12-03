@@ -13,6 +13,7 @@ use axum::body::Body;
 use axum::http::{Response, StatusCode};
 use http_body_util::BodyExt;
 use redactor_server::{App, Saver, engine, new_token, window};
+#[cfg(not(windows))]
 use tauri::menu::{Menu, MenuItem, PredefinedMenuItem, Submenu};
 use tauri::{AppHandle, Manager, WebviewUrl, WebviewWindowBuilder, WindowEvent};
 use tauri_plugin_dialog::{DialogExt, MessageDialogButtons, MessageDialogKind};
@@ -23,16 +24,12 @@ use tower::ServiceExt;
 const HOME: &str = "http://roberto.localhost/";
 #[cfg(not(windows))]
 const HOME: &str = "roberto://localhost/";
-const QUIT: &str = "quit";
-const HELP: &str = "help";
-const SUPPORT: &str = "support";
-const ABOUT: &str = "about";
 
 fn main() {
     // The state needs the dialogs, and they need the app: filled in at setup.
     let service: Arc<std::sync::OnceLock<axum::Router>> = Arc::default();
     let serve = service.clone();
-    tauri::Builder::default()
+    let builder = tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .register_asynchronous_uri_scheme_protocol("roberto", move |_, request, responder| {
             #[cfg(debug_assertions)]
@@ -55,22 +52,8 @@ fn main() {
                 };
                 responder.respond(answer);
             });
-        })
-        .menu(menu)
-        .on_menu_event(|app, e| {
-            if e.id() == QUIT {
-                leave(app);
-            } else if e.id() == ABOUT {
-                support::about(app);
-            } else if e.id() == SUPPORT {
-                support::open();
-            } else if e.id() == HELP
-                && let Some(w) = app.get_webview_window("main")
-            {
-                let _ = w.set_focus();
-                let _ = w.eval("window.dispatchEvent(new Event('roberto-help'))");
-            }
-        })
+        });
+    with_menu(builder)
         .on_window_event(|w, e| {
             if let WindowEvent::CloseRequested { api, .. } = e {
                 api.prevent_close();
@@ -157,33 +140,40 @@ fn leave(app: &AppHandle) {
         });
 }
 
-/// Windows: File and Help. WebView2 handles cutting, copying and pasting
-/// itself, and the title bar has the window's buttons.
+// MARK: - Menu
+
+/// None on Windows: the window's ✕ closes it (asking, as above), F1 and the
+/// question mark open Help, which ends with About and the support link.
 #[cfg(windows)]
-fn menu(app: &AppHandle) -> tauri::Result<Menu<tauri::Wry>> {
-    let line = || PredefinedMenuItem::separator(app);
-    Menu::with_items(
-        app,
-        &[
-            &Submenu::with_items(
-                app,
-                "&File",
-                true,
-                &[&MenuItem::with_id(app, QUIT, "E&xit", true, None::<&str>)?],
-            )?,
-            &Submenu::with_items(
-                app,
-                "&Help",
-                true,
-                &[
-                    &MenuItem::with_id(app, HELP, "Roberto &Help", true, Some("F1"))?,
-                    &MenuItem::with_id(app, SUPPORT, "Roberto &Support", true, None::<&str>)?,
-                    &line()?,
-                    &MenuItem::with_id(app, ABOUT, "&About Roberto", true, None::<&str>)?,
-                ],
-            )?,
-        ],
-    )
+fn with_menu(builder: tauri::Builder<tauri::Wry>) -> tauri::Builder<tauri::Wry> {
+    builder
+}
+
+#[cfg(not(windows))]
+const QUIT: &str = "quit";
+#[cfg(not(windows))]
+const HELP: &str = "help";
+#[cfg(not(windows))]
+const SUPPORT: &str = "support";
+#[cfg(not(windows))]
+const ABOUT: &str = "about";
+
+#[cfg(not(windows))]
+fn with_menu(builder: tauri::Builder<tauri::Wry>) -> tauri::Builder<tauri::Wry> {
+    builder.menu(menu).on_menu_event(|app, e| {
+        if e.id() == QUIT {
+            leave(app);
+        } else if e.id() == ABOUT {
+            support::about(app);
+        } else if e.id() == SUPPORT {
+            support::open();
+        } else if e.id() == HELP
+            && let Some(w) = app.get_webview_window("main")
+        {
+            let _ = w.set_focus();
+            let _ = w.eval("window.dispatchEvent(new Event('roberto-help'))");
+        }
+    })
 }
 
 #[cfg(not(windows))]

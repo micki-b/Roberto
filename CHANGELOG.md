@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.3 — unreleased
+
+- Windows: no menu bar. Close the window with ✕; F1 or the question mark at the bottom left opens Help, which ends with About Roberto and the support link.
+
 ## 0.1.2 — 2026-12-02
 
 - Roberto for Windows: a signed installer for Windows 10 and 11 (x64). Scans are read with Tesseract, in English and one more language, chosen under Documents.

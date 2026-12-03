@@ -86,7 +86,7 @@ export function App() {
   const result = snap?.exports.find((e) => e.doc === doc?.id && e.current) ?? null
   const shown = result ? view : 'original'
 
-  // The app's Help menu, and F1 on Windows.
+  // The Mac app's Help menu, and F1 on Windows (which has no menu).
   useEffect(() => {
     const show = () => setHelp(true)
     const key = (e: KeyboardEvent) => {
