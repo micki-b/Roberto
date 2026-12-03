@@ -279,6 +279,25 @@ def script_value(script: str, name: str) -> str:
     return m.group(1)
 
 
+def licence_text(text: str) -> str:
+    """A port's copyright file. vcpkg joins several files as "name:" sections;
+    of a source file (libspng's spng.c, for libpng's licence on code taken
+    from it) only its comments that name a copyright or licence."""
+    text = text.replace("\r\n", "\n").strip()
+    # Headings are file names: with an extension, or in capitals (LICENSE).
+    parts = re.split(r"^([\w+-]+\.\w+|[A-Z][A-Z0-9_.-]*):\n\n", text, flags=re.M)
+    if len(parts) == 1:
+        return text
+    out = [parts[0].strip()] if parts[0].strip() else []
+    for name, body in zip(parts[1::2], parts[2::2]):
+        if re.search(r"\.(c|h|cc|cpp)$", name):
+            comments = [c for c in re.findall(r"/\*.*?\*/", body, flags=re.S) if re.search(r"copyright|licen[cs]e", c, flags=re.I)]
+            body = "\n\n".join(comments)
+            name = f"{name} (its comments on copyright and licence)"
+        out.append(f"{name}:\n\n{body.strip()}")
+    return "\n\n\n".join(out)
+
+
 def vcpkg_components() -> list[dict]:
     folder = ROOT / "scripts" / "vcpkg" / "licenses"
     versions = folder / "VERSIONS.txt"
@@ -298,13 +317,13 @@ def vcpkg_components() -> list[dict]:
             {
                 "name": port,
                 "in": ["Windows"],
-                "version": version,
+                "version": version.split("#")[0],  # without vcpkg's port version
                 "license": "see the text below",
                 "source": f"https://github.com/micki-b/Roberto/tree/main/scripts/vcpkg/ports/{port}"
                 if own
                 else f"https://github.com/microsoft/vcpkg/tree/{tag}/ports/{port}",
                 "authors": [],
-                "texts": [text.read_text(encoding="utf-8", errors="replace").replace("\r\n", "\n").strip()],
+                "texts": [licence_text(text.read_text(encoding="utf-8", errors="replace"))],
             }
         )
     out.append(
