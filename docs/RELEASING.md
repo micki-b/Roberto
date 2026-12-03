@@ -9,13 +9,13 @@
    - for the Mac a universal app, signed and notarized with its disk image;
    - for Windows the installer, signed with Azure Artifact Signing, every signature checked (below).
 
-   It creates a **draft** release with what was built and `SHA256SUMS.txt`. If one system failed, the notes say so; build that one locally (Mac: "On this Mac" below) and add it, with new checksums:
+   It creates a **draft** release with what was built and `SHA256SUMS.txt`. If one system failed, the notes say so. Fix the cause, then Actions ▸ the run ▸ **Re-run failed jobs**: the publish job finds the release, draft or already published, adds the new file, rewrites `SHA256SUMS.txt` and the "not built here" line, and stops if a file differs from the release's copy (it never replaces one people may have downloaded). If it can't be built there, build it locally (Mac: "On this Mac" below) and add it, with new checksums:
    ```sh
    gh release download v1.0.0 -p '*.dmg' -p '*.exe' -D dist   # what the draft has
    cp <the local file> dist/ && (cd dist && shasum -a 256 *.dmg *.exe > SHA256SUMS.txt)
    gh release upload v1.0.0 dist/* --clobber
    ```
-5. Download each file from the draft, install it, try it (Windows on the PC), then **Publish**.
+5. Check that the draft has both the `.dmg` and the `.exe`. Download each, install it, try it (Windows on the PC), then **Publish**. The website links `releases/latest/download/<file>`, so a published release without one of them breaks that link.
 6. Upload the website: `node scripts/build-site.mjs --upload`. It links the latest *published* release. It goes to https://rupertlibrarian.com/roberto and needs `RUPERT_SITE_DEPLOY`, as Rupert's site does.
 
 ### Secrets
@@ -29,7 +29,7 @@ Repository ▸ Settings ▸ Environments ▸ `release` (limit it to tags `v*`) �
 | `APPLE_SIGNING_IDENTITY` | `Developer ID Application: <name> (<team id>)`, as `security find-identity -v -p codesigning` shows it |
 | `APPLE_API_ISSUER` | App Store Connect ▸ Users and Access ▸ Integrations ▸ App Store Connect API: the Issuer ID |
 | `APPLE_API_KEY` | The key's Key ID (role: Developer) |
-| `APPLE_API_KEY_P8` | The contents of `AuthKey_<Key ID>.p8` (it can be downloaded only once) |
+| `APPLE_API_KEY_P8` | The contents of `AuthKey_<Key ID>.p8` (it can be downloaded only once): `gh secret set APPLE_API_KEY_P8 --env release < AuthKey_<Key ID>.p8`. Notarization fails with `invalidP8` if it holds anything else |
 
 ### On this Mac
 
