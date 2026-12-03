@@ -3,6 +3,7 @@
 ## 0.1.3 — unreleased
 
 - Windows: no menu bar. Close the window with ✕; F1 or the question mark at the bottom left opens Help, which ends with About Roberto and the support link.
+- Windows: the bar with Start over no longer repeats the name; the window's title bar has it.
 
 ## 0.1.2 — 2026-12-02
 
