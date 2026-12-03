@@ -2,13 +2,18 @@
 
 Rupert's undercover cousin removes private information from PDFs so they can be shared, for example tax returns used to evaluate online AI models. The text itself is removed, not covered up, and replaced with numbered labels (`{PERSON_1}`, `{SSN_2}`), `{REDACTED}`, or a black stripe.
 
-Everything happens on this Mac. Documents are held in memory only; originals are never changed.
+Everything happens on your computer. Documents are held in memory only; originals are never changed.
 
 Free and open source, MIT license. [Privacy](PRIVACY.md)
 
 ## Install
 
-Download the disk image from [Releases](https://github.com/micki-b/Roberto/releases), open it and drag Roberto to Applications. macOS 13 or later, Apple silicon or Intel. Roberto doesn't look for updates: it never connects to the internet.
+From [Releases](https://github.com/micki-b/Roberto/releases):
+
+- **Mac:** the disk image (`_universal.dmg`). Open it and drag Roberto to Applications. macOS 13 or later, Apple silicon or Intel.
+- **Windows** (from 0.1.2): the installer (`_x64-setup.exe`). It installs for you alone, without administrator rights; uninstall it in Settings ▸ Apps. Windows 10 22H2 or 11, x64.
+
+Roberto doesn't look for updates: it never connects to the internet.
 
 ## Build the Mac app
 
@@ -17,6 +22,16 @@ scripts/build-app.sh
 ```
 
 Needs Rust (`rustup target add aarch64-apple-darwin x86_64-apple-darwin`) and Node. The app is in `target/universal-apple-darwin/release/bundle/macos`, the disk image next to it in `dmg`. Signed if there's a Developer ID. Releases, and the sandboxed edition being prepared for the Mac App Store: [docs/RELEASING.md](docs/RELEASING.md).
+
+## Build the Windows app
+
+In Git Bash on Windows, with Rust (MSVC), Visual Studio's C++ tools and Node:
+
+```sh
+scripts/build-app-windows.sh
+```
+
+The first time builds Tesseract, which takes a while. The installer is in `target/release/bundle/nsis`, unsigned: only releases are signed. More in [docs/WINDOWS.md](docs/WINDOWS.md).
 
 ## Run it in a browser
 
@@ -38,7 +53,7 @@ For work on the window, with live reload: `node scripts/dev.mjs`, then open http
 
 ## Local AI
 
-Optional, off by default: a model in [LM Studio](https://lmstudio.ai) (usually `http://127.0.0.1:1234`) or [Ollama](https://ollama.com) (usually `http://127.0.0.1:11434`) also looks for names, organizations and addresses, and follows rules in your own words. Only addresses of this Mac are accepted, and only models that the server says run on it, checked before every request: both programs can pass requests on to other machines. LM Studio's `lms` tool isn't needed.
+Optional, off by default: a model in [LM Studio](https://lmstudio.ai) (usually `http://127.0.0.1:1234`) or [Ollama](https://ollama.com) (usually `http://127.0.0.1:11434`) also looks for names, organizations and addresses, and follows rules in your own words. Only addresses of this computer are accepted, and only models that the server says run on it, checked before every request: both programs can pass requests on to other machines. LM Studio's `lms` tool isn't needed.
 
 ## Limits
 
@@ -47,7 +62,7 @@ Optional, off by default: a model in [LM Studio](https://lmstudio.ai) (usually `
 - Where a replacement is followed by text placed separately on the same line, that text's position can still hint at the original's length. Pages exported as pictures have the same hint.
 - Fonts keep the letters the document uses somewhere, though not which text they spelled.
 - Signatures on scans are only guessed at; draw a box if one is missed.
-- Reading scans needs macOS (Apple Vision).
+- Scans are read by Apple Vision on a Mac and by Tesseract on Windows, in English and one more language (German, French, Spanish, Italian, Portuguese or Dutch; chosen under Documents). Tesseract doesn't read handwriting.
 
 ## Test
 

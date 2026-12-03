@@ -2,6 +2,7 @@
 
 ## 0.1.2 — unreleased
 
+- Roberto for Windows: a signed installer for Windows 10 and 11 (x64). Scans are read with Tesseract, in English and one more language, chosen under Documents.
 - The status bar says whether this is the App Store or the GitHub version.
 - ⌘+ and ⌘− zoom the pages. Double-click the zoom percentage to fit the width.
 - A link to the support page: Help ▸ Roberto Support, About Roberto, and at the end of the help.

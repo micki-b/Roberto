@@ -1,4 +1,5 @@
 # Git for Windows checks out text with CRLF by default; bash can't run scripts like that.
 *.sh text eol=lf
-# Port patches apply byte for byte.
+# Port patches apply byte for byte; licenses are compared byte for byte.
 scripts/vcpkg/ports/** -text
+scripts/vcpkg/licenses/** -text

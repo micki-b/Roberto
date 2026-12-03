@@ -85,9 +85,16 @@ jobs:
           path: |
             vendor/tesseract
             vendor/tessdata
-          key: tesseract-${{ hashFiles('scripts/fetch-tesseract.sh', 'scripts/vcpkg/**') }}
+          key: tesseract-${{ hashFiles('scripts/fetch-tesseract.sh', 'scripts/vcpkg/*.cmake', 'scripts/vcpkg/ports/**') }}
       - run: scripts/fetch-pdfium.sh
       - run: scripts/fetch-tesseract.sh
+      # When they differ from scripts/vcpkg/licenses: what was built, to compare.
+      - if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: tesseract-licenses
+          path: vendor/tesseract/licenses
+          retention-days: 7
       - run: npm --prefix web ci
       - run: npm --prefix web run build
       - name: Made-up test files
@@ -117,7 +124,7 @@ jobs:
           path: |
             vendor/tesseract
             vendor/tessdata
-          key: tesseract-${{ hashFiles('scripts/fetch-tesseract.sh', 'scripts/vcpkg/**') }}
+          key: tesseract-${{ hashFiles('scripts/fetch-tesseract.sh', 'scripts/vcpkg/*.cmake', 'scripts/vcpkg/ports/**') }}
       - run: scripts/build-app-windows.sh
       # PowerShell: it waits for the installer itself (bash couldn't start the
       # program it had just written).

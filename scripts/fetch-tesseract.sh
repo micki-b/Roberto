@@ -47,8 +47,16 @@ case "$(uname -s)" in MINGW*|MSYS*|CYGWIN*) ;; *) exit 0 ;; esac
 VCPKG_TAG=2026.10.16
 VCPKG_COMMIT=5d4a3dc90c0b3773f3bac81bf41297b54328f471
 OUT="$ROOT/vendor/tesseract"
-STAMP="$VCPKG_TAG $(find "$0" "$ROOT/scripts/vcpkg" -type f | LC_ALL=C sort | xargs cat | sha256sum | cut -c1-16)"
-if [ "$(cat "$OUT/VERSION" 2>/dev/null)" = "$STAMP" ]; then echo "Tesseract is already built"; exit 0; fi
+# The licenses of what is linked, and versions (VERSIONS.txt): the third-party
+# notices are made from scripts/vcpkg/licenses, so a build must match it.
+same_licenses() {
+  if ! diff -r "$ROOT/scripts/vcpkg/licenses" "$OUT/licenses" >/dev/null 2>&1; then
+    echo "The libraries built, or their licenses, differ from scripts/vcpkg/licenses, which the third-party notices are made from. If that's expected: copy vendor/tesseract/licenses there, then run scripts/third-party-notices.py." >&2
+    exit 1
+  fi
+}
+STAMP="$VCPKG_TAG $(find "$0" "$ROOT/scripts/vcpkg" -type f -not -path '*/licenses/*' | LC_ALL=C sort | xargs cat | sha256sum | cut -c1-16)"
+if [ "$(cat "$OUT/VERSION" 2>/dev/null)" = "$STAMP" ]; then same_licenses; echo "Tesseract is already built"; exit 0; fi
 
 export VCPKG_DISABLE_METRICS=1
 VCPKG="$ROOT/vendor/vcpkg"
@@ -84,5 +92,8 @@ for d in "$BUILT"/share/*/; do
   case "$port" in vcpkg-*) continue ;; esac
   [ -f "$d/copyright" ] && cp "$d/copyright" "$OUT/licenses/$port.txt"
 done
+"$VCPKG/vcpkg.exe" list --classic --x-install-root="$(cygpath -w "$TMP/installed")" |
+  awk '$1 ~ /:x64-windows-roberto$/ && $1 !~ /\[/ { sub(/:.*/, "", $1); print $1, $2 }' | LC_ALL=C sort > "$OUT/licenses/VERSIONS.txt"
 echo "$STAMP" > "$OUT/VERSION"
+same_licenses
 ls "$OUT/lib" "$OUT/licenses"; echo "Tesseract → $OUT"

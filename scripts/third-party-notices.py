@@ -1,11 +1,15 @@
 #!/usr/bin/env python3
 """Writes THIRD_PARTY_NOTICES.md: the open-source components Roberto ships, with
-their license texts.
+their license texts, for the Mac and the Windows app (the column "In" says which).
 
-- Rust crates the Mac app uses (`cargo metadata` for both kinds of Mac); license
-  files come from each crate's own folder.
+- Rust crates each app uses (`cargo metadata` for both kinds of Mac, and for
+  Windows on x64); license files come from each crate's own folder.
 - JavaScript that ends up in the window (`web/node_modules`).
-- PDFium, from the license files `scripts/fetch-pdfium.sh` downloads.
+- PDFium, from the license files `scripts/fetch-pdfium.sh` downloads (the same
+  texts for Mac and Windows).
+- Windows: Tesseract, Leptonica and the libraries vcpkg built with them, from
+  `scripts/vcpkg/licenses` (copied from a build; `scripts/fetch-tesseract.sh`
+  fails when a build differs), and the language data (Apache-2.0).
 
 Identical texts are printed once. `--check` only fails if the file is out of date.
 """
@@ -140,11 +144,26 @@ def fill_missing(components: list[dict]) -> None:
 # MARK: - Rust
 
 
+PLATFORMS = {
+    "Mac": ["aarch64-apple-darwin", "x86_64-apple-darwin"],
+    "Windows": ["x86_64-pc-windows-msvc"],
+}
+
+
 def rust_components() -> list[dict]:
+    """Each app's crates, marked with the apps they are in."""
+    found: dict[tuple[str, str], dict] = {}
+    for app, targets in PLATFORMS.items():
+        for c in rust_for(targets):
+            found.setdefault((c["name"], c["version"]), {**c, "in": []})["in"].append(app)
+    return list(found.values())
+
+
+def rust_for(targets: list[str]) -> list[dict]:
+    filters = [a for t in targets for a in ("--filter-platform", t)]
     meta = json.loads(
         subprocess.run(
-            ["cargo", "metadata", "--format-version", "1", "--locked",
-             "--filter-platform", "aarch64-apple-darwin", "--filter-platform", "x86_64-apple-darwin"],
+            ["cargo", "metadata", "--format-version", "1", "--locked", *filters],
             cwd=ROOT,
             check=True,
             capture_output=True,
@@ -211,6 +230,7 @@ def js_components() -> list[dict]:
         out.append(
             {
                 "name": name,
+                "in": list(PLATFORMS),
                 "authors": [author] if author else [],
                 "version": m.get("version", ""),
                 "license": lic or "see license text",
@@ -241,6 +261,7 @@ def pdfium_component() -> dict:
         raise SystemExit("PDFium's license files are missing: run scripts/fetch-pdfium.sh first")
     return {
         "name": "PDFium (prebuilt by pdfium-binaries)",
+        "in": list(PLATFORMS),
         "version": f"chromium/{version}",
         "license": "BSD-3-Clause and others (below)",
         "source": "https://github.com/bblanchon/pdfium-binaries",
@@ -248,12 +269,84 @@ def pdfium_component() -> dict:
     }
 
 
+# MARK: - Windows: Tesseract and what vcpkg built with it
+
+
+def script_value(script: str, name: str) -> str:
+    m = re.search(rf"^{name}=(\S+)$", (ROOT / "scripts" / script).read_text(), re.M)
+    if not m:
+        raise SystemExit(f"{name} isn't set in scripts/{script}")
+    return m.group(1)
+
+
+def licence_text(text: str) -> str:
+    """A port's copyright file. vcpkg joins several files as "name:" sections;
+    of a source file (libspng's spng.c, for libpng's licence on code taken
+    from it) only its comments that name a copyright or licence."""
+    text = text.replace("\r\n", "\n").strip()
+    # Headings are file names: with an extension, or in capitals (LICENSE).
+    parts = re.split(r"^([\w+-]+\.\w+|[A-Z][A-Z0-9_.-]*):\n\n", text, flags=re.M)
+    if len(parts) == 1:
+        return text
+    out = [parts[0].strip()] if parts[0].strip() else []
+    for name, body in zip(parts[1::2], parts[2::2]):
+        if re.search(r"\.(c|h|cc|cpp)$", name):
+            comments = [c for c in re.findall(r"/\*.*?\*/", body, flags=re.S) if re.search(r"copyright|licen[cs]e", c, flags=re.I)]
+            body = "\n\n".join(comments)
+            name = f"{name} (its comments on copyright and licence)"
+        out.append(f"{name}:\n\n{body.strip()}")
+    return "\n\n\n".join(out)
+
+
+def vcpkg_components() -> list[dict]:
+    folder = ROOT / "scripts" / "vcpkg" / "licenses"
+    versions = folder / "VERSIONS.txt"
+    if not versions.exists():
+        raise SystemExit("scripts/vcpkg/licenses is missing: copy vendor/tesseract/licenses there from a Windows build")
+    tag = script_value("fetch-tesseract.sh", "VCPKG_TAG")
+    out = []
+    for line in versions.read_text().split("\n"):
+        if not line.strip():
+            continue
+        port, version = line.split()
+        text = folder / f"{port}.txt"
+        if not text.exists():
+            raise SystemExit(f"scripts/vcpkg/licenses/{port}.txt is missing")
+        own = (ROOT / "scripts" / "vcpkg" / "ports" / port).is_dir()
+        out.append(
+            {
+                "name": port,
+                "in": ["Windows"],
+                "version": version.split("#")[0],  # without vcpkg's port version
+                "license": "see the text below",
+                "source": f"https://github.com/micki-b/Roberto/tree/main/scripts/vcpkg/ports/{port}"
+                if own
+                else f"https://github.com/microsoft/vcpkg/tree/{tag}/ports/{port}",
+                "authors": [],
+                "texts": [licence_text(text.read_text(encoding="utf-8", errors="replace"))],
+            }
+        )
+    out.append(
+        {
+            "name": "Tesseract language data (tessdata_best)",
+            "in": ["Windows"],
+            "version": script_value("fetch-tesseract.sh", "TESSDATA"),
+            "license": "Apache-2.0",
+            "source": "https://github.com/tesseract-ocr/tessdata_best",
+            "authors": [],
+            "texts": [],
+        }
+    )
+    return out
+
+
 # MARK: - Writing
 
 
 def main() -> None:
     components = [pdfium_component()] + sorted(
-        rust_components() + js_components(), key=lambda c: (c["name"].lower(), c["version"])
+        rust_components() + js_components() + vcpkg_components(),
+        key=lambda c: (c["name"].lower(), c["version"]),
     )
     fill_missing(components)
     groups: dict[str, dict] = {}
@@ -265,14 +358,15 @@ def main() -> None:
     lines = [
         "# Third-party notices",
         "",
-        "Roberto (MIT license) includes the open-source components below. Each keeps its own",
-        "license; their texts follow the list. Generated by `scripts/third-party-notices.py`.",
+        "Roberto (MIT license) includes the open-source components below; \"In\" says whether",
+        "the Mac app, the Windows app or both. Each keeps its own license; their texts follow",
+        "the list. Generated by `scripts/third-party-notices.py`.",
         "",
-        "| Component | Version | License |",
-        "|---|---|---|",
+        "| Component | Version | License | In |",
+        "|---|---|---|---|",
     ]
     for c in components:
-        lines.append(f"| [{c['name']}]({c['source']}) | {c['version']} | {c['license']} |")
+        lines.append(f"| [{c['name']}]({c['source']}) | {c['version']} | {c['license']} | {', '.join(c['in'])} |")
     lines.append("")
     for g in sorted(groups.values(), key=lambda g: g["users"][0]["name"].lower()):
         names = ", ".join(f"{u['name']} {u['version']}" for u in g["users"])

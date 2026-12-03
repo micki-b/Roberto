@@ -57,15 +57,15 @@ Icon: `docs/icon-concepts/make-icon.py`; 16 and 32 px have their own drawing. It
 
 ## Development server
 
-Binds 127.0.0.1; needs a random token (put into the served page; by the proxy in development); checks Host and Origin; strict CSP, so the window can't contact anything else. Downloads have neutral names. Remembered settings are ChaCha20-Poly1305 encrypted, key in the Keychain; off by default.
+Binds 127.0.0.1; needs a random token (put into the served page; by the proxy in development); checks Host and Origin; strict CSP, so the window can't contact anything else. Downloads have neutral names. Remembered settings are ChaCha20-Poly1305 encrypted, key in the Keychain (Credential Manager on Windows); off by default.
 
 ## Decisions
 
-Taken 2026-11-30: own repository (private then, public now); permissive dependencies only (no PyMuPDF/MuPDF, AGPL); Mac first; amounts stay by default; labels are the default style.
+Taken 2026-11-30: own repository (private then, public now); permissive dependencies only (no PyMuPDF/MuPDF, AGPL); Mac first; amounts stay by default; labels are the default style. Taken 2026-12-01: a Windows version, released with the Mac's ([WINDOWS.md](WINDOWS.md)).
 
 ## Next
 
-Apple Intelligence as an alternative model; the Windows version ([WINDOWS.md](WINDOWS.md)); OCR layer on redacted scans.
+Apple Intelligence as an alternative model; OCR layer on redacted scans.
 
 ## Found
 
