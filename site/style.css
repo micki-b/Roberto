@@ -686,6 +686,25 @@ h2,
   border-radius: 12px;
 }
 
+/* The system's logo before the words; it takes the button's colour. */
+.get-buttons .button {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.os-logo {
+  width: 1.05em;
+  height: 1.05em;
+  fill: currentColor;
+  flex: none;
+}
+
+/* The apple's leaf makes it look low when centred. */
+.os-logo.apple {
+  margin-top: -0.2em;
+}
+
 .get-note {
   margin: 10px 0 0;
   font-size: 14px;
