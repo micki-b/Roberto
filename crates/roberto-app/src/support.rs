@@ -1,6 +1,8 @@
 //! The support page: the one address Roberto opens, in the browser. And the
-//! About panel, made here because Tauri's can't hold a link.
+//! Mac's About panel, made here because Tauri's can't hold a link (Windows has
+//! no menu: Help's About section has the same).
 
+#[cfg(not(windows))]
 use tauri::AppHandle;
 
 /// Also in web/src/Help.tsx, which links to it.
@@ -68,25 +70,6 @@ pub fn open() {
     unsafe {
         ShellExecuteW(None, w!("open"), &HSTRING::from(URL), None, None, SW_SHOWNORMAL);
     }
-}
-
-/// Windows has no standard panel: a dialog, with a button for the support page.
-#[cfg(windows)]
-pub fn about(app: &AppHandle) {
-    use tauri_plugin_dialog::{DialogExt, MessageDialogButtons};
-
-    let version = &app.package_info().version;
-    app.dialog()
-        .message(format!(
-            "Roberto {version}\n\nRemoves private information from PDFs. Everything stays on this PC.\n\n© 2026 Micki Braun. MIT License."
-        ))
-        .title("About Roberto")
-        .buttons(MessageDialogButtons::OkCancelCustom("Roberto Support".into(), "OK".into()))
-        .show(|support| {
-            if support {
-                open();
-            }
-        });
 }
 
 // Elsewhere these do nothing.

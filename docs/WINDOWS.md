@@ -27,6 +27,7 @@ The engine is portable except reading pages; the window is web code, which Tauri
 | Window address | `roberto://localhost/` | `http://roberto.localhost/` (WebView2) |
 | Title bar | drawn by the page | Windows' own; no room for the Mac's buttons |
 | Keys | ⌘ | Ctrl; F1 for Help |
+| Menu | menu bar | none (0.1.3): the window's ✕, F1 and the question mark; Help ends with About |
 
 Fail closed as on the Mac: if Tesseract, a language's data or the face detector is missing or fails, reading the page is `Unsupported`. Words Tesseract reads with a confidence below 80 make what is found in them `unsure`. Tesseract doesn't read handwriting, which Vision partly does; Help and the README say so.
 
