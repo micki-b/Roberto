@@ -149,18 +149,58 @@ jobs:
           pattern: "{dmg,exe}"
           path: dist
           merge-multiple: true
-      - name: Checksums
-        run: cd dist && ls -l && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt
-      - name: Draft release
+      # A re-run after a failed build (Actions ▸ Re-run failed jobs) finds the
+      # release the first run made, draft or published, and adds what it lacks.
+      - name: Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
           MAC: ${{ needs.build.result }}
           WINDOWS: ${{ needs.windows.result }}
         run: |
-          notes="See CHANGELOG.md for what's new."
-          [ "$MAC" = success ] && notes="$notes"$'\n\n'"Mac: the .dmg, for macOS 13 or later, on Apple silicon and Intel." \
-            || notes="$notes"$'\n\n'"Mac: not built here ($MAC)."
-          [ "$WINDOWS" = success ] && notes="$notes"$'\n\n'"Windows: the -setup.exe, for Windows 10 (22H2) or 11 on x64; installs for the current user." \
-            || notes="$notes"$'\n\n'"Windows: not built here ($WINDOWS)."
-          gh release create "$GITHUB_REF_NAME" dist/* --draft --title "Roberto $GITHUB_REF_NAME" --notes "$notes"
+          tag="$GITHUB_REF_NAME"
+          mac="Mac: the .dmg, for macOS 13 or later, on Apple silicon and Intel."
+          windows="Windows: the -setup.exe, for Windows 10 (22H2) or 11 on x64; installs for the current user."
+          ls -l dist
+          # The API's lookup by tag misses drafts, so search the list.
+          found=$(gh api "repos/$GH_REPO/releases?per_page=100" --jq "[.[] | select(.tag_name == \"$tag\")] | length")
+          if [ "$found" = 0 ]; then
+            (cd dist && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt)
+            notes="See CHANGELOG.md for what's new."
+            if [ "$MAC" = success ]; then notes="$notes"$'\n\n'"$mac"; else notes="$notes"$'\n\n'"Mac: not built here ($MAC)."; fi
+            if [ "$WINDOWS" = success ]; then notes="$notes"$'\n\n'"$windows"; else notes="$notes"$'\n\n'"Windows: not built here ($WINDOWS)."; fi
+            gh release create "$tag" dist/* --draft --title "Roberto $tag" --notes "$notes"
+          elif [ "$found" = 1 ]; then
+            mkdir have
+            if [ "$(gh release view "$tag" --json assets --jq '.assets | length')" != 0 ]; then
+              gh release download "$tag" -D have
+            fi
+            rm -f have/SHA256SUMS.txt
+            # Never replace a file people may already have downloaded.
+            new=()
+            for f in dist/*; do
+              n=$(basename "$f")
+              if [ ! -e "have/$n" ]; then
+                new+=("$f")
+              elif ! cmp -s "$f" "have/$n"; then
+                echo "::error::$n differs from the release's copy. Not replacing it; do that by hand if it is right."
+                exit 1
+              fi
+            done
+            if [ ${#new[@]} = 0 ]; then
+              echo "The release already has everything built here."
+              exit 0
+            fi
+            for f in have/*; do [ -e "$f" ] && [ ! -e "dist/$(basename "$f")" ] && cp "$f" dist/; done
+            (cd dist && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt)
+            gh release upload "$tag" "${new[@]}" dist/SHA256SUMS.txt --clobber
+            # Only the lines this workflow wrote; anything edited by hand stays.
+            # Notes edited on github.com come back with CRLF line ends.
+            gh release view "$tag" --json body --jq .body | tr -d '\r' > notes.md
+            if [ "$MAC" = success ]; then sed -i "s|^Mac: not built here (.*)\.\$|$mac|" notes.md; fi
+            if [ "$WINDOWS" = success ]; then sed -i "s|^Windows: not built here (.*)\.\$|$windows|" notes.md; fi
+            gh release edit "$tag" --notes-file notes.md
+          else
+            echo "::error::$found releases for $tag. Delete the extra drafts, then re-run this job."
+            exit 1
+          fi
