@@ -13,9 +13,9 @@
         <img class="hero-owl" src="/roberto/img/owl.png" alt="Roberto, an owl with a hat, dark glasses and a mustache" width="428" height="440" />
         <p class="eyebrow">Rupert’s undercover cousin</p>
         <h1>Share the document. <em>Not who you are.</em></h1>
-        <p class="lead">Roberto removes private information from PDFs before you share, print or upload them. The text is removed, not covered up, and nothing leaves your Mac.</p>
+        <p class="lead">Roberto removes private information from PDFs before you share, print or upload them. The text is removed, not covered up, and nothing leaves your {{computer}}.</p>
         <div class="buttons">
-          <a class="button primary" href="#download">Download for Mac</a>
+          <a class="button primary" href="#download">Download{{^windows}} for Mac{{/windows}}</a>
           <a class="button" href="https://github.com/micki-b/Roberto">Source on GitHub</a>
         </div>
       </section>
@@ -82,7 +82,7 @@
         <p class="eyebrow">Four steps</p>
         <h2>You decide. Roberto checks.</h2>
         <ol class="steps-row">
-          <li><b>Add PDFs</b>, typed or scanned. Text in scans is recognized on your Mac.</li>
+          <li><b>Add PDFs</b>, typed or scanned. Text in scans is recognized on your {{computer}}.</li>
           <li><b>Choose what goes:</b> your own text, 18 types of information, and rules in your own words.</li>
           <li><b>Review</b> what was found. Anything uncertain waits until you decide: redact or keep.</li>
           <li><b>Redact.</b> Roberto opens the result again and checks it. A file that fails can’t be saved.</li>
@@ -128,11 +128,11 @@
           </div>
           <div class="cell">
             <h3>Optional local AI</h3>
-            <p>A model in LM Studio or Ollama on your own Mac finds more names and follows rules such as “all children’s names”.</p>
+            <p>A model in LM Studio or Ollama on your own {{computer}} finds more names and follows rules such as “all children’s names”.</p>
           </div>
           <div class="cell wide private">
-            <h3>Nothing leaves your Mac</h3>
-            <p>No account, no analytics, no update checks: Roberto never connects to the internet. Documents are held in memory only. The local AI is off by default, and only models that run on this Mac are accepted.</p>
+            <h3>Nothing leaves your {{computer}}</h3>
+            <p>No account, no analytics, no update checks: Roberto never connects to the internet. Documents are held in memory only. The local AI is off by default, and only models that run on this {{computer}} are accepted.</p>
           </div>
           <div class="cell">
             <h3>Honest about limits</h3>
@@ -148,14 +148,15 @@
             <img class="get-icon" src="/roberto/img/icon.png" alt="" width="112" height="112" />
             <div class="get-main">
               <h2>Get Roberto</h2>
-              <p class="get-sub">Free and open source, for the Mac. Version {{version}}.</p>
+              <p class="get-sub">Free and open source, for the Mac{{#windows}} and Windows{{/windows}}. Version {{version}}.</p>
               <div class="get-buttons">
-                <a class="button primary big" href="https://github.com/micki-b/Roberto/releases/latest/download/Roberto_{{version}}_universal.dmg">Download for Mac</a>
+                <a class="button primary big" href="https://github.com/micki-b/Roberto/releases/latest/download/Roberto_{{version}}_universal.dmg">Download for Mac</a>{{#windows}}
+                <a class="button big" href="https://github.com/micki-b/Roberto/releases/latest/download/Roberto_{{version}}_x64-setup.exe">Download for Windows</a>{{/windows}}
               </div>
-              <p class="get-note">Universal: Apple silicon and Intel. macOS 13 or later. Signed and notarized.</p>
+              <p class="get-note">Mac: universal, Apple silicon and Intel. macOS 13 or later. Signed and notarized.{{#windows}}<br />Windows 10 or 11, x64. Signed.{{/windows}}</p>
             </div>
           </div>
-          <p class="fineprint">Open the disk image and drag Roberto to Applications. Roberto doesn’t look for updates: <a href="https://github.com/micki-b/Roberto/releases">new versions are on GitHub</a>.</p>
+          <p class="fineprint">Open the disk image and drag Roberto to Applications.{{#windows}} On Windows, run the installer: it installs Roberto for you alone, without administrator rights.{{/windows}} Roberto doesn’t look for updates: <a href="https://github.com/micki-b/Roberto/releases">new versions are on GitHub</a>.</p>
         </div>
       </section>
     </main>

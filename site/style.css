@@ -674,6 +674,12 @@ h2,
   color: var(--muted);
 }
 
+.get-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
 .button.big {
   font-size: 18px;
   padding: 14px 26px;

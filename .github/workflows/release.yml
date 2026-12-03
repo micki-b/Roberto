@@ -1,9 +1,13 @@
-# Builds Roberto for macOS (Apple silicon and Intel), signs and notarizes it when a
-# version tag is pushed (git tag v1.0.0 && git push origin v1.0.0), and puts the disk
-# image on a draft release. Check the draft, then publish it. See docs/RELEASING.md.
+# Builds Roberto when a version tag is pushed (git tag v1.0.0 && git push origin
+# v1.0.0): for macOS (Apple silicon and Intel), signed and notarized, and for Windows
+# (x64), signed with Azure Artifact Signing. Puts what was built on a draft release.
+# Check the draft, then publish it. See docs/RELEASING.md.
 #
-# Secrets: APPLE_CERTIFICATE (base64 .p12), APPLE_CERTIFICATE_PASSWORD,
-# APPLE_SIGNING_IDENTITY, APPLE_API_ISSUER, APPLE_API_KEY, APPLE_API_KEY_P8
+# Environment `release` (tags v* only). Mac secrets: APPLE_CERTIFICATE (base64 .p12),
+# APPLE_CERTIFICATE_PASSWORD, APPLE_SIGNING_IDENTITY, APPLE_API_ISSUER, APPLE_API_KEY,
+# APPLE_API_KEY_P8. Windows: secrets AZURE_CLIENT_ID, AZURE_TENANT_ID (no password:
+# GitHub's OIDC token); variables AZURE_SIGNING_ENDPOINT, AZURE_SIGNING_ACCOUNT,
+# AZURE_SIGNING_PROFILE.
 
 name: Release
 
@@ -59,22 +63,104 @@ jobs:
           path: target/universal-apple-darwin/release/bundle/dmg/*.dmg
           if-no-files-found: error
 
+  windows:
+    needs: test
+    runs-on: windows-2025
+    # Tesseract is built anew: a release takes nothing from caches.
+    timeout-minutes: 90
+    environment: release
+    permissions:
+      contents: read
+      id-token: write # signing signs in to Azure with GitHub's token
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - name: The tag is the version
+        run: test "${GITHUB_REF_NAME#v}" = "$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - uses: dtolnay/rust-toolchain@stable
+      # SignTool and Microsoft's Artifact Signing plug-in (checked against NuGet's
+      # hash), for scripts/windows-sign.ps1.
+      - name: Signing setup
+        shell: pwsh
+        run: |
+          foreach ($v in 'AZURE_SIGNING_ENDPOINT', 'AZURE_SIGNING_ACCOUNT', 'AZURE_SIGNING_PROFILE') {
+            if (!(Get-Item "env:$v" -ErrorAction SilentlyContinue).Value) { throw "The release environment has no $v" }
+          }
+          if (!$env:AZURE_CLIENT_ID -or !$env:AZURE_TENANT_ID) { throw 'The release environment has no AZURE_CLIENT_ID or AZURE_TENANT_ID' }
+          $dir = Join-Path $env:RUNNER_TEMP 'signing'
+          New-Item -ItemType Directory -Force $dir | Out-Null
+          $pkg = Join-Path $dir 'dlib.zip'
+          Invoke-WebRequest -Uri 'https://www.nuget.org/api/v2/package/Microsoft.ArtifactSigning.Client/1.0.151' -OutFile $pkg
+          if ((Get-FileHash $pkg -Algorithm SHA256).Hash -ne '35375A4BC4E1102DA729FC3D8D9925F774C3BAAE6B8B7FF6398D948CA9AB0D8A') { throw 'The signing plug-in is not the expected file' }
+          Expand-Archive $pkg -DestinationPath (Join-Path $dir 'dlib')
+          $dlib = Join-Path $dir 'dlib/bin/x64/Azure.CodeSigning.Dlib.dll'
+          if (!(Test-Path $dlib)) { throw "No signing plug-in at $dlib" }
+          $signtool = Get-ChildItem "${env:ProgramFiles(x86)}/Windows Kits/10/bin/*/x64/signtool.exe" |
+            Sort-Object { [version]$_.Directory.Parent.Name } -Descending | Select-Object -First 1
+          if (!$signtool) { throw 'Windows SDK SignTool not found' }
+          # Only the GitHub token (workload identity): no other sign-in is tried.
+          $metadata = Join-Path $dir 'metadata.json'
+          @{
+            Endpoint = $env:AZURE_SIGNING_ENDPOINT
+            CodeSigningAccountName = $env:AZURE_SIGNING_ACCOUNT
+            CertificateProfileName = $env:AZURE_SIGNING_PROFILE
+            ExcludeCredentials = @('EnvironmentCredential', 'ManagedIdentityCredential',
+              'SharedTokenCacheCredential', 'VisualStudioCredential', 'VisualStudioCodeCredential',
+              'AzureCliCredential', 'AzurePowerShellCredential', 'AzureDeveloperCliCredential',
+              'InteractiveBrowserCredential')
+          } | ConvertTo-Json | Set-Content $metadata
+          "ROBERTO_SIGNTOOL=$($signtool.FullName)" >> $env:GITHUB_ENV
+          "ROBERTO_SIGN_DLIB=$dlib" >> $env:GITHUB_ENV
+          "ROBERTO_SIGN_METADATA=$metadata" >> $env:GITHUB_ENV
+        env:
+          AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+          AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+          AZURE_SIGNING_ENDPOINT: ${{ vars.AZURE_SIGNING_ENDPOINT }}
+          AZURE_SIGNING_ACCOUNT: ${{ vars.AZURE_SIGNING_ACCOUNT }}
+          AZURE_SIGNING_PROFILE: ${{ vars.AZURE_SIGNING_PROFILE }}
+      - name: Build and sign
+        run: scripts/build-app-windows.sh
+        env:
+          AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+          AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+      - uses: actions/upload-artifact@v7
+        with:
+          name: exe
+          path: target/release/bundle/nsis/*-setup.exe
+          if-no-files-found: error
+
+  # A draft with what was built: if one system failed, its file is missing, the
+  # notes say so, and it can be added by hand (docs/RELEASING.md).
   publish:
-    needs: build
+    needs: [build, windows]
+    if: ${{ !cancelled() && (needs.build.result == 'success' || needs.windows.result == 'success') }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
+      # Only these: CI's unsigned installer has the same name.
       - uses: actions/download-artifact@v8
         with:
-          name: dmg
+          pattern: "{dmg,exe}"
           path: dist
-      - name: Checksum
-        run: cd dist && sha256sum *.dmg > SHA256SUMS.txt && cat SHA256SUMS.txt
+          merge-multiple: true
+      - name: Checksums
+        run: cd dist && ls -l && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt
       - name: Draft release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
+          MAC: ${{ needs.build.result }}
+          WINDOWS: ${{ needs.windows.result }}
         run: |
-          gh release create "$GITHUB_REF_NAME" dist/* --draft --title "Roberto $GITHUB_REF_NAME" \
-            --notes "For macOS 13 or later, on Apple silicon and Intel. See CHANGELOG.md for what's new."
+          notes="See CHANGELOG.md for what's new."
+          [ "$MAC" = success ] && notes="$notes"$'\n\n'"Mac: the .dmg, for macOS 13 or later, on Apple silicon and Intel." \
+            || notes="$notes"$'\n\n'"Mac: not built here ($MAC)."
+          [ "$WINDOWS" = success ] && notes="$notes"$'\n\n'"Windows: the -setup.exe, for Windows 10 (22H2) or 11 on x64; installs for the current user." \
+            || notes="$notes"$'\n\n'"Windows: not built here ($WINDOWS)."
+          gh release create "$GITHUB_REF_NAME" dist/* --draft --title "Roberto $GITHUB_REF_NAME" --notes "$notes"

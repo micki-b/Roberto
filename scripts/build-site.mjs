@@ -6,6 +6,10 @@
 //   PRIVACY.md, so that the site always says what the repository says.
 // - {{version}} is the latest *published* release's: the download links name
 //   its file. ROBERTO_SITE_VERSION builds without asking GitHub.
+// - Windows is offered only if that release has its installer: then
+//   {{#windows}}…{{/windows}} stays and {{^windows}}…{{/windows}} goes (the
+//   other way round without it), and {{computer}} is "computer", not "Mac".
+//   With ROBERTO_SITE_VERSION, ROBERTO_SITE_WINDOWS=1 says it has.
 // - Pictures: site/tools/shots.py, with a made-up document.
 //
 // The build stops if anything is left unfilled, or if a page links to a page,
@@ -56,6 +60,7 @@ async function publishedRelease() {
   }
 }
 const { version, files } = await publishedRelease();
+const windows = files ? files.includes(`Roberto_${version}_x64-setup.exe`) : process.env.ROBERTO_SITE_WINDOWS === "1";
 
 // MARK: - Pages
 
@@ -95,7 +100,9 @@ function page(dest, template, { path, current, title, description, privacy = "" 
     .replaceAll("{{title}}", title)
     .replaceAll("{{description}}", description)
     .replaceAll("{{path}}", path)
-    .replaceAll("{{version}}", version);
+    .replaceAll("{{version}}", version)
+    .replace(/\{\{([#^])windows\}\}([\s\S]*?)\{\{\/windows\}\}/g, (_, kind, inside) => ((kind === "#") === windows ? inside : ""))
+    .replaceAll("{{computer}}", windows ? "computer" : "Mac");
   for (const f of ["style.css", "home.js"]) text = text.replaceAll(`"${BASE}/${f}"`, `"${BASE}/${f}?v=${stamp(f)}"`);
   const left = text.match(/\{\{[^}]*\}\}/g);
   if (left) problems.push(`${dest}: unfilled ${[...new Set(left)].join(", ")}`);
@@ -119,14 +126,14 @@ function image(src, rel, max) {
 rmSync(out, { recursive: true, force: true });
 page("index.html", "index.html", {
   path: "/", current: "home", title: "Roberto, private information out of your PDFs",
-  description: "Roberto removes private information from PDFs before you share, print or upload them. Removed, not covered up, and nothing leaves your Mac. Free and open source.",
+  description: "Roberto removes private information from PDFs before you share, print or upload them. Removed, not covered up, and nothing leaves your {{computer}}. Free and open source.",
 });
 page("support/index.html", "support.html", {
   path: "/support/", current: "support", title: "Roberto support", description: "Help with Roberto, and how to report a problem without private information.",
 });
 page("privacy/index.html", "privacy.template.html", {
   path: "/privacy/", current: "privacy", title: "Roberto privacy policy",
-  description: "Roberto collects nothing about you, and your documents stay on your Mac.",
+  description: "Roberto collects nothing about you, and your documents stay on your {{computer}}.",
   privacy: markdown(readFileSync(join(root, "PRIVACY.md"), "utf8")),
 });
 write("style.css", read("style.css"));
@@ -153,7 +160,7 @@ for (const file of readdirSync(out, { recursive: true }).filter((f) => f.endsWit
     if (files && !files.includes(name)) problems.push(`${file}: links to ${name}, which isn't in release v${version}`);
 }
 if (problems.length) fail(`The site has problems:\n  ${problems.join("\n  ")}`);
-console.log(`Built ${out} for ${version}`);
+console.log(`Built ${out} for ${version}, ${windows ? "Mac and Windows" : "Mac only"}`);
 
 // MARK: - Upload
 

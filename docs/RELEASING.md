@@ -4,9 +4,18 @@
 
 1. Set `version` in `Cargo.toml` (`[workspace.package]`; the app takes it from there), run `cargo check` so that `Cargo.lock` follows, and date the version in `CHANGELOG.md`, with the same changes in `docs/app-store/listing.md`.
 2. If dependencies changed: `python3 scripts/third-party-notices.py`.
-3. Commit, then `git tag v1.0.0 && git push origin v1.0.0`.
-4. The **Release** workflow runs the tests on Apple silicon and Intel, builds a universal app, signs and notarizes the app and its disk image, and creates a **draft** release.
-5. Download the disk image from the draft, install it, try it, then **Publish**.
+3. Check that the `release` environment has its secrets and variables (`gh secret list --env release`, `gh variable list --env release`). Commit, then `git tag v1.0.0 && git push origin v1.0.0`.
+4. The **Release** workflow runs the tests on Apple silicon, Intel and Windows, then builds:
+   - for the Mac a universal app, signed and notarized with its disk image;
+   - for Windows the installer, signed with Azure Artifact Signing, every signature checked (below).
+
+   It creates a **draft** release with what was built and `SHA256SUMS.txt`. If one system failed, the notes say so; build that one locally (Mac: "On this Mac" below) and add it, with new checksums:
+   ```sh
+   gh release download v1.0.0 -p '*.dmg' -p '*.exe' -D dist   # what the draft has
+   cp <the local file> dist/ && (cd dist && shasum -a 256 *.dmg *.exe > SHA256SUMS.txt)
+   gh release upload v1.0.0 dist/* --clobber
+   ```
+5. Download each file from the draft, install it, try it (Windows on the PC), then **Publish**.
 6. Upload the website: `node scripts/build-site.mjs --upload`. It links the latest *published* release. It goes to https://rupertlibrarian.com/roberto and needs `RUPERT_SITE_DEPLOY`, as Rupert's site does.
 
 ### Secrets
@@ -35,7 +44,23 @@ It ends with macOS's own verdict: both must say `accepted` and `source=Notarized
 
 ## Windows
 
-In progress ([WINDOWS.md](WINDOWS.md)): the Release workflow doesn't build for Windows yet. `scripts/build-app-windows.sh` builds the installer in Git Bash on a PC, unsigned there; signed only on GitHub, with Azure Artifact Signing (`scripts/windows-sign.ps1`), once the `release` environment has the Azure settings.
+The Release workflow's `windows` job builds Tesseract anew (no caches in a release), fetches Microsoft's SignTool plug-in (`Microsoft.ArtifactSigning.Client`, pinned and checked against NuGet's hash) and runs `scripts/build-app-windows.sh`. That signs `pdfium.dll`, then Tauri signs `roberto.exe`, the uninstaller and the installer with `scripts/windows-sign.ps1`, and `scripts/windows-verify.ps1` fails the job unless the installer and the programs in it are validly signed and timestamped. Sign-in has no password: each signature fetches a fresh GitHub OIDC token, which Azure trusts through a federated credential for exactly this repository's `release` environment.
+
+On a PC, `scripts/build-app-windows.sh` builds the same installer unsigned (SmartScreen warns), for trying. CI keeps one of each pull request for a week (artifact `windows-installer-unsigned`).
+
+### Once
+
+The same Azure Artifact Signing account, certificate profile and app registration as Rupert (names and endpoint in Rupert's `docs/RELEASING.md`, "Windows signing"). Only the trust for this repository is new.
+
+1. **GitHub:** Settings ▸ Environments ▸ `release` ▸ Deployment branches and tags ▸ **Selected branches and tags** ▸ add the tag rule `v*`. Azure trusts every run in that environment, so no branch may use it.
+2. **Azure** ([portal](https://portal.azure.com)) ▸ Microsoft Entra ID ▸ App registrations ▸ the app Rupert signs with ▸ Certificates & secrets ▸ **Federated credentials** ▸ Add credential: scenario "Other issuer", issuer `https://token.actions.githubusercontent.com`, subject `repo:micki-b@163963902/Roberto@1478993970:environment:release` (GitHub's format with IDs, which this repository uses), name `roberto-release`, audience `api://AzureADTokenExchange`.
+3. **GitHub:** environment `release` ▸ secrets `AZURE_CLIENT_ID` (the app's Application (client) ID) and `AZURE_TENANT_ID` (Directory (tenant) ID), and variables `AZURE_SIGNING_ENDPOINT`, `AZURE_SIGNING_ACCOUNT`, `AZURE_SIGNING_PROFILE`, all with Rupert's values.
+
+SmartScreen can warn for a while after the first signed release, until signed downloads have built reputation. Windows shows the certificate's name as the publisher.
+
+### Third-party notices
+
+`THIRD_PARTY_NOTICES.md` covers both apps. The Windows libraries' licenses come from `scripts/vcpkg/licenses`, copied from a build: `scripts/fetch-tesseract.sh` fails if a build differs (other libraries, versions or texts), and CI then keeps what it built (artifact `tesseract-licenses`) to copy from.
 
 ## Mac App Store
 
