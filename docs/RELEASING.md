@@ -16,7 +16,7 @@
    gh release upload v1.0.0 dist/* --clobber
    ```
 5. Check that the draft has both the `.dmg` and the `.exe`. Download each, install it, try it (Windows on the PC), then **Publish**. The website links `releases/latest/download/<file>`, so a published release without one of them breaks that link.
-6. Upload the website: `node scripts/build-site.mjs --upload`. It links the latest *published* release. It goes to https://rupertlibrarian.com/roberto and needs `RUPERT_SITE_DEPLOY`, as Rupert's site does.
+6. Update the website (https://rupertlibrarian.com/roberto). It's built and published from a separate, private repository, after the release is published: its download links name the latest *published* release's files (Windows only once that release has the installer), and its build stops if a linked file isn't in that release.
 
 ### Secrets
 
@@ -90,4 +90,4 @@ Use the commit that is tagged for GitHub.
 ROBERTO_MAS_PROFILE=<path>/Roberto_Mac_App_Store.provisionprofile scripts/build-app-store.sh
 ```
 
-It ends with `target/app-store/Roberto-<version>-<build>.pkg`: universal, signed, with a new build number. Upload it with Apple's **Transporter** app. Then choose the build on the version page, copy the texts from listing.md and upload `docs/app-store/screenshots` (after changes to the window: `site/tools/shots.py --store`). `--rehearse` builds the same without a profile, to check the build only.
+It ends with `target/app-store/Roberto-<version>-<build>.pkg`: universal, signed, with a new build number. Upload it with Apple's **Transporter** app. Then choose the build on the version page, copy the texts from listing.md and upload `docs/app-store/screenshots` (after changes to the window: `docs/app-store/tools/shots.py --store`). `--rehearse` builds the same without a profile, to check the build only.

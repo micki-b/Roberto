@@ -16,7 +16,7 @@ Texts for the Mac App Store edition, English (U.S.). Character limits in bracket
 
 ## Screenshots
 
-`screenshots/`, in the order of their numbers (2880 × 1800, without alpha), of a made-up document. Made by `site/tools/shots.py --store`.
+`screenshots/`, in the order of their numbers (2880 × 1800, without alpha), of a made-up document. Made by `docs/app-store/tools/shots.py --store`.
 
 ## Subtitle [30]
 
@@ -104,7 +104,7 @@ App Store Connect asks, because `ITSAppUsesNonExemptEncryption` isn't set: the a
 
 ## Notes for Apple Review [4000]
 
-Sign-in required: no (untick it). Attachment: `Rental application.pdf`, made by `uv run --no-project --with reportlab python site/tools/make_sample.py "target/app-store/Rental application.pdf"`. The contact's details are entered in App Store Connect, not here.
+Sign-in required: no (untick it). Attachment: `Rental application.pdf`, made by `uv run --no-project --with reportlab python docs/app-store/tools/make_sample.py "target/app-store/Rental application.pdf"`. The contact's details are entered in App Store Connect, not here.
 
 ```text
 Roberto removes private information from PDF files so that they can be shared. No account or sign-in is needed, and there are no purchases.
