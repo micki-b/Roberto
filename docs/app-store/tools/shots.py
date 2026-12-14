@@ -1,21 +1,26 @@
-"""Takes the pictures of the website, or (--store) of the Mac App Store: Roberto's window with the
-made-up document of make_sample.py.
+"""Takes the pictures of the website (into its sources' img/ folder, kept outside this repository),
+or (--store) of the Mac App Store: Roberto's window with the made-up document of make_sample.py.
 
 Starts its own development server (REDACTOR_NO_SAVED, another port) and photographs the page in
 a headless browser, never the screen; the store's in WebKit, which the app's window uses. Build first: npm --prefix web run build, cargo build --release -p redactor-server
 (for --store with --features app-store: the status bar names the edition).
 
-Run: uv run --no-project --with reportlab --with pillow --with playwright python site/tools/shots.py [--store]
+Run: uv run --no-project --with reportlab --with pillow --with playwright python docs/app-store/tools/shots.py <website img folder> | --store
 """
 import base64, io, os, secrets, subprocess, sys, tempfile, time
 from pathlib import Path
 from PIL import Image
 from playwright.sync_api import sync_playwright
 
-ROOT = Path(__file__).resolve().parents[2]
-STORE = "--store" in sys.argv
-OUT = ROOT / ("docs/app-store/screenshots" if STORE else "site/img")
-OUT.mkdir(parents=True, exist_ok=True)
+ROOT = Path(__file__).resolve().parents[3]
+STORE = sys.argv[1:] == ["--store"]
+if STORE:
+    OUT = ROOT / "docs/app-store/screenshots"
+    OUT.mkdir(parents=True, exist_ok=True)
+elif len(sys.argv) == 2 and Path(sys.argv[1]).is_dir():
+    OUT = Path(sys.argv[1])
+else:
+    raise SystemExit("Usage: shots.py <the website's img folder> | --store")
 PORT, TOKEN = "4621", secrets.token_hex(24)
 TITLES = {
     "review": ("1-review", "Finds what’s private. You decide."),
@@ -32,7 +37,7 @@ IN_APP = ("" if STORE else "  p.hint { display: none }") + """
 
 with tempfile.TemporaryDirectory() as tmp:
     pdf = Path(tmp) / "Rental application.pdf"
-    subprocess.run([sys.executable, str(ROOT / "site/tools/make_sample.py"), str(pdf)], check=True)
+    subprocess.run([sys.executable, str(Path(__file__).with_name("make_sample.py")), str(pdf)], check=True)
     server = subprocess.Popen([str(ROOT / "target/release/redactor")], stdout=subprocess.DEVNULL,
         env={**os.environ, "REDACTOR_NO_SAVED": "1", "REDACTOR_PORT": PORT, "REDACTOR_TOKEN": TOKEN})
     try:

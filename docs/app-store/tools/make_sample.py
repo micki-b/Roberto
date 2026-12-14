@@ -1,6 +1,6 @@
-"""Makes the document on the website's pictures. Everyone and everything in it is made up.
+"""Makes the document on the website's and the App Store's pictures. Everyone and everything in it is made up.
 
-Run: uv run --no-project --with reportlab python site/tools/make_sample.py out.pdf
+Run: uv run --no-project --with reportlab python docs/app-store/tools/make_sample.py out.pdf
 """
 import sys
 from reportlab.pdfgen import canvas
