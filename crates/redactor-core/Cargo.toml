@@ -37,5 +37,5 @@ objc2-core-foundation = { version = "0.3", default-features = false, features = 
 # Reading pages: Tesseract (linked by build.rs), rxing, and Windows' face detector.
 [target."cfg(windows)".dependencies]
 rxing = { version = "0.9.4", default-features = false, features = ["decoders", "multi_barcode_readers", "full_barcode_format_support", "encoding_rs"] }
-windows = { version = "0.62.2", features = ["Foundation_Collections", "Graphics_Imaging", "Media_FaceAnalysis", "Security_Cryptography", "Storage_Streams", "Win32_Globalization"] }
+windows = { version = "0.101.0", features = ["Foundation_Collections", "Graphics_Imaging", "Media_FaceAnalysis", "Security_Cryptography", "Storage_Streams", "Win32_Globalization"] }
 windows-future = "0.3.2"
